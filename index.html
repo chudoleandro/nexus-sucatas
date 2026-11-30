@@ -1,0 +1,3684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#00FF9C" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SucataFlow" />
+  <meta name="description" content="SucataFlow — Caixa operacional em tempo real, sangria, compra e venda por kg, estoque e recibos para celular e pátio." />
+
+  <!-- Ícone Apple padrão apontando para o arquivo logo na pasta do projeto -->
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="./logo.png" />
+  <link id="favicon-link" rel="icon" type="image/png" href="./logo.png" />
+  <!-- Manifest dinâmico preenchido via script com Blob URL usando ./logo.png -->
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+
+  <title>SucataFlow — Caixa Operacional, Sangria & Ferro-Velho (PWA)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-base: #08090A;
+      --bg-surface: #0D1117;
+      --bg-elevated: #131922;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --accent-primary: #00FF9C;
+      --accent-secondary: #00d4ff;
+      --text-primary: #F0F6FC;
+      --text-secondary: #8B949E;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    body.compact-mode .surface-card {
+      padding: 0.85rem !important;
+    }
+
+    body.compact-mode table td,
+    body.compact-mode table th {
+      padding-top: 0.5rem !important;
+      padding-bottom: 0.5rem !important;
+    }
+
+    .tabular-nums-strict {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1, "lnum" 1;
+    }
+
+    /* Barra de rolagem sutil */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #08090A;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1f2937;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 255, 156, 0.45);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .surface-card {
+      background: linear-gradient(180deg, rgba(13, 17, 23, 0.96) 0%, rgba(10, 13, 18, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .accent-border-primary {
+      border-color: color-mix(in srgb, var(--accent-primary) 36%, transparent);
+      box-shadow: 0 0 24px color-mix(in srgb, var(--accent-primary) 9%, transparent);
+    }
+
+    .accent-border-secondary {
+      border-color: color-mix(in srgb, var(--accent-secondary) 36%, transparent);
+      box-shadow: 0 0 24px color-mix(in srgb, var(--accent-secondary) 9%, transparent);
+    }
+
+    .btn-accent-primary {
+      background: linear-gradient(135deg, var(--accent-primary) 0%, color-mix(in srgb, var(--accent-primary) 78%, #000) 100%);
+      color: #05110b;
+      font-weight: 700;
+      min-height: 44px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn-accent-primary:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 0 22px color-mix(in srgb, var(--accent-primary) 38%, transparent);
+      transform: translateY(-1px);
+    }
+    .btn-accent-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-accent-secondary {
+      background: linear-gradient(135deg, var(--accent-secondary) 0%, color-mix(in srgb, var(--accent-secondary) 75%, #000) 100%);
+      color: #041017;
+      font-weight: 700;
+      min-height: 44px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn-accent-secondary:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 0 22px color-mix(in srgb, var(--accent-secondary) 35%, transparent);
+      transform: translateY(-1px);
+    }
+    .btn-accent-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-sangria {
+      background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+      color: #ffffff;
+      font-weight: 700;
+      min-height: 44px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn-sangria:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 0 22px rgba(244, 63, 94, 0.35);
+      transform: translateY(-1px);
+    }
+    .btn-sangria:active {
+      transform: scale(0.98);
+    }
+
+    .input-dark {
+      background-color: #08090A;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #F0F6FC;
+      border-radius: 0.75rem;
+      min-height: 44px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .input-dark:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 16%, transparent);
+    }
+    .input-dark-secondary:focus {
+      outline: none;
+      border-color: var(--accent-secondary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-secondary) 16%, transparent);
+    }
+
+    .top-tab-btn {
+      min-height: 42px;
+    }
+
+    .top-tab-btn.active {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent-primary) 20%, transparent) 0%, color-mix(in srgb, var(--accent-secondary) 12%, transparent) 100%);
+      color: var(--accent-primary);
+      border-color: color-mix(in srgb, var(--accent-primary) 50%, transparent);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent-primary) 14%, transparent);
+    }
+
+    .cfg-subtab {
+      min-height: 40px;
+    }
+
+    .cfg-subtab.active {
+      background-color: color-mix(in srgb, var(--accent-primary) 16%, transparent);
+      color: var(--accent-primary);
+      border-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      #page-wrapper, #toast-container, .no-print {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+    }
+
+    #print-area {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Área dedicada para impressão térmica / folha A4 -->
+  <div id="print-area"></div>
+
+  <!-- Contêiner de notificações Toast -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2.5 sm:max-w-sm w-auto sm:w-full pointer-events-none"></div>
+
+  <!-- ==================== ESTRUTURA COMPLETA SEM MENU LATERAL ==================== -->
+  <div id="page-wrapper" class="min-h-screen flex flex-col w-full max-w-full overflow-x-hidden">
+    <!-- 1. TOPO COM CAPA E LOGO -->
+    <section id="top-hero-banner" aria-label="Capa e Identidade da Empresa" class="relative overflow-hidden border-b border-white/10 bg-[#08090A]">
+      <div id="hero-cover-layer" class="absolute inset-0 bg-cover bg-center scale-105 transition-all duration-500"></div>
+
+      <div id="hero-cover-fallback" class="absolute inset-0 pointer-events-none">
+        <svg class="w-full h-full object-cover opacity-40" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="topCoverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#08090A" />
+              <stop offset="50%" stop-color="#0c1926" />
+              <stop offset="100%" stop-color="#071a14" />
+            </linearGradient>
+            <pattern id="topGrid" width="44" height="44" patternUnits="userSpaceOnUse">
+              <path d="M 44 0 L 0 0 0 44" fill="none" stroke="rgba(255,255,255,0.045)" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect width="1440" height="520" fill="url(#topCoverGrad)" />
+          <rect width="1440" height="520" fill="url(#topGrid)" />
+          <circle cx="1220" cy="110" r="220" fill="rgba(0,212,255,0.10)" />
+          <circle cx="240" cy="400" r="240" fill="rgba(0,255,156,0.09)" />
+        </svg>
+      </div>
+
+      <div id="hero-cover-overlay" class="absolute inset-0 pointer-events-none transition-opacity duration-300"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8">
+        <!-- Barra superior de status + botão Instalar App PWA + ações rápidas -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur border border-white/15 text-xs font-semibold text-slate-200 max-w-full truncate">
+            <span id="hero-license-dot" class="w-2 h-2 rounded-full bg-[#00FF9C] shrink-0"></span>
+            <span id="hero-license-label" class="truncate">Licença Ativa • Pátio & Balança</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button
+              id="pwa-install-btn"
+              type="button"
+              onclick="triggerPwaInstall()"
+              class="min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#00FF9C] text-[#05110b] hover:brightness-105 shadow-[0_0_18px_rgba(0,255,156,0.3)] inline-flex items-center gap-1.5 transition"
+            >
+              <span>📲</span>
+              <span id="pwa-install-btn-label">Instalar App</span>
+            </button>
+
+            <button
+              id="hero-toggle-compact-btn"
+              type="button"
+              class="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-black/55 hover:bg-white/10 backdrop-blur text-slate-200 border border-white/15 transition"
+            >
+              ↕ Reduzir Capa
+            </button>
+            <button
+              id="hero-reset-demo-btn"
+              type="button"
+              class="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-black/55 hover:bg-rose-500/20 backdrop-blur text-slate-300 hover:text-rose-200 border border-white/15 transition"
+            >
+              ↺ Dados de Exemplo
+            </button>
+          </div>
+        </div>
+
+        <!-- Identidade (Logo + Nome + Dados) e KPIs de Resumo -->
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3.5 sm:gap-5">
+            <div class="shrink-0 relative">
+              <img
+                id="hero-custom-logo"
+                alt="Logo da Empresa"
+                class="w-20 h-20 sm:w-24 sm:h-24 object-contain rounded-2xl border border-white/20 bg-black/60 p-2 shadow-2xl"
+              />
+              <div
+                id="hero-default-logo"
+                class="hidden w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#0D1117]/85 backdrop-blur-md border border-[#00FF9C]/45 flex-col items-center justify-center shadow-[0_0_32px_rgba(0,255,156,0.2)]"
+              >
+                <span class="text-3xl sm:text-4xl">♻️</span>
+                <span class="text-[9px] font-mono font-bold tracking-widest uppercase text-[#00FF9C] mt-0.5">SUCATAFLOW</span>
+              </div>
+              <span
+                id="hero-logo-source-badge"
+                class="mt-1.5 inline-block px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-black/65 text-[#00FF9C] border border-[#00FF9C]/25"
+              >
+                logo.png
+              </span>
+            </div>
+
+            <div class="min-w-0">
+              <h1 id="hero-company-name" class="text-2xl sm:text-4xl font-black tracking-tight text-white drop-shadow break-words">
+                Sucata<span class="text-[#00FF9C]">Flow</span>
+              </h1>
+              <p id="hero-company-slogan" class="mt-1 text-xs sm:text-sm text-slate-200/90 max-w-2xl">
+                Gestão de pesagem, compra e venda por kg, estoque em tempo real, caixa operacional com sangria e recibos rápidos.
+              </p>
+              <div class="mt-2 flex flex-wrap items-center justify-center sm:justify-start gap-x-3.5 gap-y-1 text-xs text-slate-300/85">
+                <span id="hero-phone">📞 (19) 99999-0000</span>
+                <span id="hero-cnpj">🏢 CNPJ: 00.000.000/0001-00</span>
+                <span id="hero-address">📍 Pátio Industrial — Limeira/SP</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 sm:gap-3 w-full lg:w-auto shrink-0 tabular-nums-strict">
+            <div class="p-2.5 sm:p-3 rounded-2xl bg-[#0D1117]/85 backdrop-blur border border-white/10 min-w-0">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold block truncate">Estoque</span>
+              <div id="hero-kpi-kg" class="text-xs sm:text-base font-black text-white mt-0.5 truncate">0,00 kg</div>
+            </div>
+            <div class="p-2.5 sm:p-3 rounded-2xl bg-[#0D1117]/85 backdrop-blur border border-[#00FF9C]/25 min-w-0">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold block truncate">Saldo Caixa</span>
+              <div id="hero-kpi-cash" class="text-xs sm:text-base font-black text-[#00FF9C] mt-0.5 truncate">R$ 0,00</div>
+            </div>
+            <div class="p-2.5 sm:p-3 rounded-2xl bg-[#0D1117]/85 backdrop-blur border border-white/10 min-w-0">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold block truncate">Est. Venda</span>
+              <div id="hero-kpi-est" class="text-xs sm:text-base font-black text-[#00d4ff] mt-0.5 truncate">R$ 0,00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. BARRA DE NAVEGAÇÃO HORIZONTAL (SEM MENU LATERAL) -->
+    <nav
+      aria-label="Navegação de Abas"
+      class="sticky top-0 z-30 bg-[#0D1117]/95 backdrop-blur-md border-b border-white/10 no-print"
+    >
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button data-tab="inicio" type="button" class="top-tab-btn active shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 text-slate-300 hover:text-white hover:bg-white/5 transition">
+          <span>🏠</span>
+          <span>Início</span>
+        </button>
+
+        <button data-tab="dashboard" type="button" class="top-tab-btn shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 text-slate-300 hover:text-white hover:bg-white/5 transition">
+          <span>📊</span>
+          <span>Dashboard</span>
+        </button>
+
+        <button data-tab="compra" type="button" class="top-tab-btn shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 text-slate-300 hover:text-white hover:bg-white/5 transition">
+          <span>📥</span>
+          <span>Compra</span>
+          <span data-shortcut-hint="F2" class="hidden sm:inline text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#00FF9C]/15 text-[#00FF9C] border border-[#00FF9C]/30">F2</span>
+        </button>
+
+        <button data-tab="venda" type="button" class="top-tab-btn shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 text-slate-300 hover:text-white hover:bg-white/5 transition">
+          <span>📤</span>
+          <span>Venda</span>
+          <span data-shortcut-hint="F4" class="hidden sm:inline text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#00d4ff]/15 text-[#00d4ff] border border-[#00d4ff]/30">F4</span>
+        </button>
+
+        <button data-tab="materiais" type="button" class="top-tab-btn shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 text-slate-300 hover:text-white hover:bg-white/5 transition">
+          <span>🏷️</span>
+          <span>Materiais</span>
+        </button>
+
+        <button data-tab="historico" type="button" class="top-tab-btn shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 text-slate-300 hover:text-white hover:bg-white/5 transition">
+          <span>💰</span>
+          <span>Histórico / Caixa</span>
+        </button>
+
+        <button data-tab="configuracao" type="button" class="top-tab-btn shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 text-slate-300 hover:text-white hover:bg-white/5 transition">
+          <span>⚙️</span>
+          <span>Configuração</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 3. ÁREA DE CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-6">
+      <!-- Card de instalação PWA para celular (Android / iPhone / Navegador) -->
+      <div id="pwa-mobile-guide-card" class="mb-5 p-4 rounded-2xl bg-[#0D1117] border border-[#00FF9C]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 no-print">
+        <div class="flex items-start sm:items-center gap-3">
+          <img
+            id="pwa-guide-logo"
+            alt="Ícone do App"
+            class="w-11 h-11 rounded-xl object-contain bg-black/60 border border-white/15 p-1 shrink-0"
+          />
+          <div class="text-xs sm:text-sm">
+            <div class="font-extrabold text-white flex flex-wrap items-center gap-2">
+              <span>Instalar SucataFlow como App no Celular</span>
+              <span id="pwa-standalone-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00FF9C]/20 text-[#00FF9C]">App Instalado</span>
+            </div>
+            <p id="pwa-guide-text" class="text-xs text-slate-300/90 mt-0.5">
+              Usa a logo da pasta do projeto (<code class="text-[#00FF9C]">logo.png</code>). No Android/Chrome toque em <strong>Instalar App</strong> ou no menu <strong>⋮ → Adicionar à tela inicial</strong>; no iPhone/Safari toque em <strong>Compartilhar → Adicionar à Tela de Início</strong>.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="pwa-guide-install-btn"
+            type="button"
+            onclick="triggerPwaInstall()"
+            class="btn-accent-primary px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap"
+          >
+            📲 Instalar Agora
+          </button>
+          <button
+            id="pwa-dismiss-guide-btn"
+            type="button"
+            onclick="dismissPwaGuide()"
+            class="min-h-[38px] px-3 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10"
+          >
+            Ocultar
+          </button>
+        </div>
+      </div>
+
+      <!-- Banner de Licença -->
+      <div id="license-banner" class="hidden mb-5 p-4 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+        <div>
+          <strong id="license-banner-title">Atenção com a Licença:</strong>
+          <span id="license-banner-msg">Verifique o status da assinatura na aba Configuração.</span>
+        </div>
+        <button type="button" onclick="switchTab('configuracao'); switchConfigSubtab('licenca');" class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs shrink-0">
+          Abrir Licença
+        </button>
+      </div>
+
+      <!-- ==================== ABA 0: INÍCIO ==================== -->
+      <section id="tab-inicio" class="tab-content space-y-5 sm:space-y-6 tabular-nums-strict">
+        <!-- Painel de Caixa em Tempo Real na Aba Início -->
+        <div class="surface-card p-4 sm:p-6 accent-border-primary">
+          <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 sm:gap-5">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#00FF9C] animate-pulse"></span>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#00FF9C]">Caixa Operacional em Tempo Real</span>
+              </div>
+              <div class="flex flex-wrap items-baseline gap-2.5 pt-1">
+                <span class="text-xs sm:text-sm text-slate-400 font-semibold">Saldo Atual em Caixa:</span>
+                <span id="inicio-caixa-saldo" class="text-3xl sm:text-4xl font-black text-[#00FF9C]">R$ 0,00</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-400">
+                Atualiza automaticamente ao <strong class="text-amber-300">Comprar</strong> (sai dinheiro) e <strong class="text-[#00d4ff]">Vender</strong> (entra dinheiro), além de aportes e sangrias.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 no-print">
+              <button type="button" onclick="openCashModal('aporte')" class="btn-accent-primary px-4 py-3 rounded-xl text-xs sm:text-sm w-full">
+                💵 Colocar Dinheiro
+              </button>
+              <button type="button" onclick="openCashModal('sangria')" class="btn-sangria px-4 py-3 rounded-xl text-xs sm:text-sm w-full">
+                🩸 Fazer Sangria
+              </button>
+              <button type="button" onclick="switchTab('historico')" class="min-h-[44px] px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition w-full">
+                📋 Ver Caixa Completo
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mt-5 pt-4 border-t border-white/10 text-xs">
+            <div class="p-3 rounded-xl bg-[#08090A] border border-white/10">
+              <span class="text-slate-400 block">Aportes do Dono</span>
+              <strong id="inicio-total-aportes" class="text-sm sm:text-base font-extrabold text-[#00FF9C]">R$ 0,00</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-[#08090A] border border-white/10">
+              <span class="text-slate-400 block">Vendas (+ Caixa)</span>
+              <strong id="inicio-total-vendas" class="text-sm sm:text-base font-extrabold text-[#00d4ff]">R$ 0,00</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-[#08090A] border border-white/10">
+              <span class="text-slate-400 block">Compras (- Caixa)</span>
+              <strong id="inicio-total-compras" class="text-sm sm:text-base font-extrabold text-amber-300">R$ 0,00</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-[#08090A] border border-white/10">
+              <span class="text-slate-400 block">Sangrias (- Caixa)</span>
+              <strong id="inicio-total-sangrias" class="text-sm sm:text-base font-extrabold text-rose-400">R$ 0,00</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#00d4ff]">Central Operacional</span>
+            <h2 class="text-lg sm:text-2xl font-black text-white mt-0.5">Acesso Rápido às Operações do Pátio</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Registre entradas e saídas de sucata com reflexo imediato no caixa e no estoque.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 no-print">
+            <button type="button" onclick="switchTab('compra')" class="btn-accent-primary px-4 sm:px-5 py-3 rounded-xl text-xs sm:text-sm w-full">
+              📥 Nova Compra (Entrada)
+            </button>
+            <button type="button" onclick="switchTab('venda')" class="btn-accent-secondary px-4 sm:px-5 py-3 rounded-xl text-xs sm:text-sm w-full">
+              📤 Nova Venda (Saída)
+            </button>
+            <button type="button" onclick="switchTab('configuracao')" class="min-h-[44px] px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition w-full">
+              ⚙️ Configurar Sistema
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+          <button type="button" onclick="switchTab('dashboard')" class="surface-card p-4 sm:p-5 text-left hover:border-[#00FF9C]/40 transition group">
+            <div class="text-2xl mb-2">📊</div>
+            <div class="text-base font-extrabold text-white group-hover:text-[#00FF9C] transition">Dashboard & Estoque</div>
+            <p class="text-xs text-slate-400 mt-1">Veja saldo em kg, valor estimado de venda, compras, vendas e caixa.</p>
+          </button>
+
+          <button type="button" onclick="switchTab('materiais')" class="surface-card p-4 sm:p-5 text-left hover:border-[#00d4ff]/40 transition group">
+            <div class="text-2xl mb-2">🏷️</div>
+            <div class="text-base font-extrabold text-white group-hover:text-[#00d4ff] transition">Materiais e Preços</div>
+            <p class="text-xs text-slate-400 mt-1">Cadastre ou edite preços de compra/venda por kg e saldos do pátio.</p>
+          </button>
+
+          <button type="button" onclick="switchTab('historico')" class="surface-card p-4 sm:p-5 text-left hover:border-[#00FF9C]/40 transition group">
+            <div class="text-2xl mb-2">💰</div>
+            <div class="text-base font-extrabold text-white group-hover:text-[#00FF9C] transition">Caixa, Sangria & CSV</div>
+            <p class="text-xs text-slate-400 mt-1">Coloque dinheiro, faça sangria, imprima recibos e exporte CSV ou JSON.</p>
+          </button>
+
+          <button type="button" onclick="switchTab('configuracao')" class="surface-card p-4 sm:p-5 text-left hover:border-[#00d4ff]/40 transition group">
+            <div class="text-2xl mb-2">⚙️</div>
+            <div class="text-base font-extrabold text-white group-hover:text-[#00d4ff] transition">5 Submenus de Ajuste</div>
+            <p class="text-xs text-slate-400 mt-1">Personalize capa, logo, cores, balança, recibos, categorias e licença.</p>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 1: DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="tab-content hidden space-y-5 sm:space-y-6 tabular-nums-strict">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3.5 sm:gap-4">
+          <div class="surface-card p-4 accent-border-primary">
+            <div class="flex items-center justify-between text-xs text-slate-400 font-semibold uppercase tracking-wider">
+              <span>Saldo em Estoque</span>
+              <span class="text-[#00FF9C] text-base">⚖️</span>
+            </div>
+            <div id="kpi-estoque-kg" class="text-2xl font-black text-white mt-2">0,00 kg</div>
+            <p class="text-xs text-slate-400 mt-1">Peso total no pátio</p>
+          </div>
+
+          <div class="surface-card p-4 accent-border-secondary">
+            <div class="flex items-center justify-between text-xs text-slate-400 font-semibold uppercase tracking-wider">
+              <span>Valor Est. Estoque</span>
+              <span class="text-[#00d4ff] text-base">💎</span>
+            </div>
+            <div id="kpi-valor-estoque" class="text-2xl font-black text-[#00d4ff] mt-2">R$ 0,00</div>
+            <p class="text-xs text-slate-400 mt-1">Baseado no preço de venda</p>
+          </div>
+
+          <div class="surface-card p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400 font-semibold uppercase tracking-wider">
+              <span>Total Comprado</span>
+              <span class="text-amber-400 text-base">📥</span>
+            </div>
+            <div id="kpi-total-comprado" class="text-2xl font-black text-white mt-2">R$ 0,00</div>
+            <p class="text-xs text-slate-400 mt-1">Saídas de caixa por entrada</p>
+          </div>
+
+          <div class="surface-card p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400 font-semibold uppercase tracking-wider">
+              <span>Total Vendido</span>
+              <span class="text-emerald-400 text-base">📤</span>
+            </div>
+            <div id="kpi-total-vendido" class="text-2xl font-black text-white mt-2">R$ 0,00</div>
+            <p class="text-xs text-slate-400 mt-1">Entradas de caixa por venda</p>
+          </div>
+
+          <div class="surface-card p-4 sm:col-span-2 xl:col-span-1 border border-[#00FF9C]/25">
+            <div class="flex items-center justify-between text-xs text-slate-400 font-semibold uppercase tracking-wider">
+              <span>Saldo Atual Caixa</span>
+              <span class="text-[#00FF9C] text-base">💰</span>
+            </div>
+            <div id="kpi-saldo-caixa-dash" class="text-2xl font-black text-[#00FF9C] mt-2">R$ 0,00</div>
+            <p id="kpi-lucro-sub" class="text-xs text-slate-400 mt-1">Aportes + Vendas - Compras - Sangrias</p>
+          </div>
+        </div>
+
+        <div class="surface-card overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-white">Resumo de Estoque por Material</h3>
+              <p class="text-xs text-slate-400">Saldo físico em kg, custo médio estimado e valor potencial de venda.</p>
+            </div>
+            <input
+              id="dashboard-search"
+              type="text"
+              placeholder="Filtrar material ou categoria..."
+              class="input-dark px-3.5 py-2 text-sm w-full sm:w-64"
+            />
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[640px]">
+              <thead>
+                <tr class="border-b border-white/10 bg-white/[0.02] text-[11px] uppercase tracking-wider text-slate-400">
+                  <th class="py-3.5 px-4">Material</th>
+                  <th class="py-3.5 px-4">Categoria</th>
+                  <th class="py-3.5 px-4 text-right">Saldo</th>
+                  <th class="py-3.5 px-4 text-right">Custo Médio</th>
+                  <th class="py-3.5 px-4 text-right">Preço Compra</th>
+                  <th class="py-3.5 px-4 text-right">Preço Venda</th>
+                  <th class="py-3.5 px-4 text-right">Valor Est. Venda</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-stock-tbody" class="divide-y divide-white/5 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 2: COMPRA (ENTRADA) ==================== -->
+      <section id="tab-compra" class="tab-content hidden space-y-5 sm:space-y-6 tabular-nums-strict">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+          <form id="compra-form" class="lg:col-span-7 surface-card p-4 sm:p-6 accent-border-primary space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#00FF9C]"></span>
+                  Registrar Compra de Sucata
+                </h3>
+                <p class="text-xs text-slate-400">Atualiza estoque, debita o caixa automaticamente e gera recibo.</p>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#00FF9C]/10 text-[#00FF9C] border border-[#00FF9C]/25">
+                ENTRADA • -CAIXA
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="compra-material" class="block text-xs font-semibold text-slate-300 mb-1.5">Material *</label>
+                <select id="compra-material" required class="input-dark w-full px-3.5 py-2.5 text-sm"></select>
+              </div>
+
+              <div>
+                <label for="compra-fornecedor" class="block text-xs font-semibold text-slate-300 mb-1.5">Fornecedor / Cliente</label>
+                <input
+                  id="compra-fornecedor"
+                  type="text"
+                  placeholder="Ex.: João da Carroça ou Avulso"
+                  class="input-dark w-full px-3.5 py-2.5 text-sm"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="compra-peso" class="block text-xs font-semibold text-slate-300 mb-1.5">Peso (kg) *</label>
+                <input
+                  id="compra-peso"
+                  type="number"
+                  inputmode="decimal"
+                  step="0.01"
+                  min="0.001"
+                  placeholder="0,00"
+                  required
+                  class="input-dark w-full px-3.5 py-2.5 text-sm font-bold text-[#00FF9C]"
+                />
+                <div class="flex items-center gap-1.5 mt-1.5">
+                  <button id="compra-inc-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-300 font-semibold">+10 kg</button>
+                  <button type="button" onclick="addPeso('compra-peso', 1)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-400">+1 kg</button>
+                </div>
+              </div>
+
+              <div>
+                <label for="compra-preco" class="block text-xs font-semibold text-slate-300 mb-1.5">Preço por kg (R$) *</label>
+                <input
+                  id="compra-preco"
+                  type="number"
+                  inputmode="decimal"
+                  step="0.01"
+                  min="0.01"
+                  placeholder="0,00"
+                  required
+                  class="input-dark w-full px-3.5 py-2.5 text-sm font-bold"
+                />
+              </div>
+
+              <div>
+                <label for="compra-pagamento" class="block text-xs font-semibold text-slate-300 mb-1.5">Forma de Pagamento</label>
+                <select id="compra-pagamento" class="input-dark w-full px-3.5 py-2.5 text-sm payment-select"></select>
+              </div>
+            </div>
+
+            <div>
+              <label for="compra-obs" class="block text-xs font-semibold text-slate-300 mb-1.5">Observações (opcional)</label>
+              <input
+                id="compra-obs"
+                type="text"
+                placeholder="Ex.: Fio encapado grosso, placa limpa, desconto de impureza..."
+                class="input-dark w-full px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div id="compra-cash-alert" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs font-semibold">
+              ⚠️ O valor da compra é maior que o saldo atual em caixa!
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#08090A] border border-[#00FF9C]/25 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Total a Pagar (Saída do Caixa)</span>
+                <div id="compra-total-preview" class="text-2xl sm:text-3xl font-black text-[#00FF9C] mt-0.5">R$ 0,00</div>
+                <div class="text-xs text-slate-400 mt-1">
+                  Caixa atual: <strong id="compra-caixa-atual" class="text-white">R$ 0,00</strong> → Após: <strong id="compra-caixa-apos" class="text-amber-300">R$ 0,00</strong>
+                </div>
+              </div>
+              <div class="text-xs text-slate-400 sm:text-right">
+                <div>Saldo atual: <strong id="compra-saldo-atual" class="text-white">0,00 kg</strong></div>
+                <div>Após compra: <strong id="compra-saldo-apos" class="text-[#00FF9C]">0,00 kg</strong></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+              <button type="submit" class="btn-accent-primary px-6 py-3 rounded-xl text-sm flex-1">
+                ✓ Confirmar Compra e Atualizar Caixa
+              </button>
+              <button
+                type="button"
+                id="compra-limpar-btn"
+                class="min-h-[44px] px-4 py-3 rounded-xl text-sm font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition"
+              >
+                Limpar
+              </button>
+            </div>
+          </form>
+
+          <div class="lg:col-span-5 surface-card p-4 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                <h3 class="text-base font-bold text-white">Comprovante da Última Compra</h3>
+                <span class="text-xs text-slate-400">Pronto p/ imprimir</span>
+              </div>
+              <div id="compra-last-receipt" class="p-4 rounded-xl bg-[#08090A] border border-white/10 text-sm text-slate-300 space-y-2 overflow-x-auto">
+                <p class="text-slate-500 text-xs">Nenhuma compra registrada nesta sessão ainda. Ao confirmar uma compra, o recibo aparecerá aqui.</p>
+              </div>
+            </div>
+
+            <button
+              id="compra-print-last-btn"
+              type="button"
+              disabled
+              class="min-h-[44px] mt-4 w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-white/10 text-white border border-white/15 hover:border-[#00FF9C]/40 disabled:opacity-40 disabled:cursor-not-allowed transition"
+            >
+              🖨️ Imprimir Comprovante de Compra
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 3: VENDA (SAÍDA) ==================== -->
+      <section id="tab-venda" class="tab-content hidden space-y-5 sm:space-y-6 tabular-nums-strict">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+          <form id="venda-form" class="lg:col-span-7 surface-card p-4 sm:p-6 accent-border-secondary space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#00d4ff]"></span>
+                  Registrar Venda de Sucata
+                </h3>
+                <p class="text-xs text-slate-400">Dá baixa no estoque e soma o valor da venda ao caixa automaticamente.</p>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#00d4ff]/10 text-[#00d4ff] border border-[#00d4ff]/25">
+                SAÍDA ESTOQUE • +CAIXA
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="venda-material" class="block text-xs font-semibold text-slate-300 mb-1.5">Material *</label>
+                <select id="venda-material" required class="input-dark input-dark-secondary w-full px-3.5 py-2.5 text-sm"></select>
+              </div>
+
+              <div>
+                <label for="venda-comprador" class="block text-xs font-semibold text-slate-300 mb-1.5">Comprador / Empresa</label>
+                <input
+                  id="venda-comprador"
+                  type="text"
+                  placeholder="Ex.: Metalúrgica Paulista ou Avulso"
+                  class="input-dark input-dark-secondary w-full px-3.5 py-2.5 text-sm"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="venda-peso" class="block text-xs font-semibold text-slate-300 mb-1.5">Peso (kg) *</label>
+                <input
+                  id="venda-peso"
+                  type="number"
+                  inputmode="decimal"
+                  step="0.01"
+                  min="0.001"
+                  placeholder="0,00"
+                  required
+                  class="input-dark input-dark-secondary w-full px-3.5 py-2.5 text-sm font-bold text-[#00d4ff]"
+                />
+                <div class="flex items-center gap-1.5 mt-1.5">
+                  <button id="venda-inc-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-300 font-semibold">+10 kg</button>
+                  <button type="button" onclick="addPeso('venda-peso', 1)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-400">+1 kg</button>
+                </div>
+              </div>
+
+              <div>
+                <label for="venda-preco" class="block text-xs font-semibold text-slate-300 mb-1.5">Preço Venda / kg (R$) *</label>
+                <input
+                  id="venda-preco"
+                  type="number"
+                  inputmode="decimal"
+                  step="0.01"
+                  min="0.01"
+                  placeholder="0,00"
+                  required
+                  class="input-dark input-dark-secondary w-full px-3.5 py-2.5 text-sm font-bold"
+                />
+              </div>
+
+              <div>
+                <label for="venda-pagamento" class="block text-xs font-semibold text-slate-300 mb-1.5">Forma de Pagamento</label>
+                <select id="venda-pagamento" class="input-dark input-dark-secondary w-full px-3.5 py-2.5 text-sm payment-select"></select>
+              </div>
+            </div>
+
+            <div id="venda-stock-alert" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-semibold">
+              ⚠️ Peso solicitado maior que o saldo disponível em estoque!
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#08090A] border border-[#00d4ff]/25 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Total da Venda (+ Caixa)</span>
+                <div id="venda-total-preview" class="text-2xl sm:text-3xl font-black text-[#00d4ff] mt-0.5">R$ 0,00</div>
+                <div class="text-xs text-slate-400 mt-1">
+                  Disponível: <strong id="venda-disponivel" class="text-white">0,00 kg</strong> • Caixa após: <strong id="venda-caixa-apos" class="text-[#00FF9C]">R$ 0,00</strong>
+                </div>
+              </div>
+              <div class="sm:text-right flex flex-col justify-between">
+                <div>
+                  <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Margem / Lucro Estimado</span>
+                  <div id="venda-lucro-preview" class="text-xl font-extrabold text-[#00FF9C] mt-0.5">R$ 0,00</div>
+                </div>
+                <div class="text-xs text-slate-400 mt-1">
+                  Custo base: <strong id="venda-custo-base" class="text-slate-200">R$ 0,00/kg</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+              <button type="submit" class="btn-accent-secondary px-6 py-3 rounded-xl text-sm flex-1">
+                ✓ Confirmar Venda e Atualizar Caixa
+              </button>
+              <button
+                type="button"
+                id="venda-limpar-btn"
+                class="min-h-[44px] px-4 py-3 rounded-xl text-sm font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition"
+              >
+                Limpar
+              </button>
+            </div>
+          </form>
+
+          <div class="lg:col-span-5 surface-card p-4 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                <h3 class="text-base font-bold text-white">Comprovante da Última Venda</h3>
+                <span class="text-xs text-slate-400">Pronto p/ imprimir</span>
+              </div>
+              <div id="venda-last-receipt" class="p-4 rounded-xl bg-[#08090A] border border-white/10 text-sm text-slate-300 space-y-2 overflow-x-auto">
+                <p class="text-slate-500 text-xs">Nenhuma venda registrada nesta sessão ainda. Ao confirmar uma venda, o recibo aparecerá aqui.</p>
+              </div>
+            </div>
+
+            <button
+              id="venda-print-last-btn"
+              type="button"
+              disabled
+              class="min-h-[44px] mt-4 w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-white/10 text-white border border-white/15 hover:border-[#00d4ff]/40 disabled:opacity-40 disabled:cursor-not-allowed transition"
+            >
+              🖨️ Imprimir Comprovante de Venda
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 4: CADASTRO DE MATERIAIS ==================== -->
+      <section id="tab-materiais" class="tab-content hidden space-y-5 sm:space-y-6 tabular-nums-strict">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+          <form id="material-form" class="lg:col-span-4 surface-card p-4 sm:p-6 space-y-4 h-fit">
+            <div class="border-b border-white/10 pb-3">
+              <h3 id="material-form-title" class="text-base sm:text-lg font-bold text-white">Novo Material</h3>
+              <p class="text-xs text-slate-400">Cadastre ou edite preços de compra/venda e saldo inicial.</p>
+            </div>
+
+            <input type="hidden" id="material-edit-id" />
+
+            <div>
+              <label for="material-nome" class="block text-xs font-semibold text-slate-300 mb-1.5">Nome do Material *</label>
+              <input
+                id="material-nome"
+                type="text"
+                required
+                placeholder="Ex.: Alumínio Perfil, Cobre Mel..."
+                class="input-dark w-full px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="material-categoria" class="block text-xs font-semibold text-slate-300 mb-1.5">Categoria *</label>
+              <select id="material-categoria" required class="input-dark w-full px-3.5 py-2.5 text-sm category-select"></select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="material-preco-compra" class="block text-xs font-semibold text-slate-300 mb-1.5">Compra (R$/kg) *</label>
+                <input
+                  id="material-preco-compra"
+                  type="number"
+                  inputmode="decimal"
+                  step="0.01"
+                  min="0"
+                  required
+                  placeholder="0,00"
+                  class="input-dark w-full px-3 py-2.5 text-sm"
+                />
+              </div>
+
+              <div>
+                <label for="material-preco-venda" class="block text-xs font-semibold text-slate-300 mb-1.5">Venda (R$/kg) *</label>
+                <input
+                  id="material-preco-venda"
+                  type="number"
+                  inputmode="decimal"
+                  step="0.01"
+                  min="0"
+                  required
+                  placeholder="0,00"
+                  class="input-dark w-full px-3 py-2.5 text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="material-saldo" class="block text-xs font-semibold text-slate-300 mb-1.5">Saldo Atual (kg) *</label>
+              <input
+                id="material-saldo"
+                type="number"
+                inputmode="decimal"
+                step="0.01"
+                min="0"
+                required
+                placeholder="0,00"
+                class="input-dark w-full px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <button type="submit" id="material-submit-btn" class="btn-accent-primary px-4 py-2.5 rounded-xl text-sm flex-1">
+                + Salvar Material
+              </button>
+              <button
+                type="button"
+                id="material-cancel-btn"
+                class="hidden min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10"
+              >
+                Cancelar
+              </button>
+            </div>
+          </form>
+
+          <div class="lg:col-span-8 surface-card overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-white">Tabela de Materiais Cadastrados</h3>
+                <p class="text-xs text-slate-400">Clique em editar para ajustar tabela de preços ou saldo.</p>
+              </div>
+              <input
+                id="materiais-search"
+                type="text"
+                placeholder="Buscar material..."
+                class="input-dark px-3.5 py-2 text-sm w-full sm:w-56"
+              />
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[580px]">
+                <thead>
+                  <tr class="border-b border-white/10 bg-white/[0.02] text-[11px] uppercase tracking-wider text-slate-400">
+                    <th class="py-3.5 px-4">Material</th>
+                    <th class="py-3.5 px-4">Categoria</th>
+                    <th class="py-3.5 px-4 text-right">Compra</th>
+                    <th class="py-3.5 px-4 text-right">Venda</th>
+                    <th class="py-3.5 px-4 text-right">Saldo</th>
+                    <th class="py-3.5 px-4 text-center">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="materiais-tbody" class="divide-y divide-white/5 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 5: HISTÓRICO, CAIXA & SANGRIA ==================== -->
+      <section id="tab-historico" class="tab-content hidden space-y-5 sm:space-y-6 tabular-nums-strict">
+        <!-- Resumo do Caixa Geral -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
+          <div class="surface-card p-4 accent-border-primary">
+            <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Saldo Atual em Caixa</span>
+            <div id="caixa-saldo-atual" class="text-2xl sm:text-3xl font-black text-[#00FF9C] mt-1">R$ 0,00</div>
+            <p class="text-xs text-slate-400 mt-1">Aportes + Vendas - Compras - Sangrias</p>
+          </div>
+
+          <div class="surface-card p-4 border border-emerald-500/25">
+            <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Entradas (Vendas + Aportes)</span>
+            <div id="caixa-entradas" class="text-2xl font-black text-[#00d4ff] mt-1">R$ 0,00</div>
+            <p id="caixa-detalhe-entradas" class="text-xs text-slate-400 mt-1">Vendas: R$ 0,00 • Aportes: R$ 0,00</p>
+          </div>
+
+          <div class="surface-card p-4 border border-rose-500/25">
+            <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Saídas (Compras + Sangrias)</span>
+            <div id="caixa-saidas" class="text-2xl font-black text-rose-400 mt-1">R$ 0,00</div>
+            <p id="caixa-detalhe-saidas" class="text-xs text-slate-400 mt-1">Compras: R$ 0,00 • Sangrias: R$ 0,00</p>
+          </div>
+
+          <div class="surface-card p-4 border border-white/15 flex flex-col justify-between gap-2 no-print">
+            <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Operações do Dono</span>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="openCashModal('aporte')" class="btn-accent-primary flex-1 py-2.5 px-3 rounded-xl text-xs">
+                + Colocar Dinheiro
+              </button>
+              <button type="button" onclick="openCashModal('sangria')" class="btn-sangria flex-1 py-2.5 px-3 rounded-xl text-xs">
+                - Fazer Sangria
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Painéis Diretos para Colocar Dinheiro (Aporte) e Fazer Sangria -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 no-print">
+          <!-- Colocar Dinheiro no Sistema -->
+          <form id="aporte-form" class="surface-card p-4 sm:p-5 accent-border-primary space-y-3.5">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+              <div>
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                  <span>💵</span> Colocar Dinheiro no Caixa (Aporte)
+                </h3>
+                <p class="text-xs text-slate-400">Fundo de troco ou reforço de caixa feito pelo proprietário.</p>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#00FF9C]/15 text-[#00FF9C] shrink-0">+ CAIXA</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="aporte-valor" class="block text-xs font-semibold text-slate-300 mb-1">Valor (R$) *</label>
+                <input id="aporte-valor" type="number" inputmode="decimal" step="0.01" min="0.01" required placeholder="0,00" class="input-dark w-full px-3.5 py-2 text-sm font-bold text-[#00FF9C]" />
+              </div>
+              <div>
+                <label for="aporte-pagamento" class="block text-xs font-semibold text-slate-300 mb-1">Origem / Meio</label>
+                <select id="aporte-pagamento" class="input-dark w-full px-3.5 py-2 text-sm payment-select"></select>
+              </div>
+            </div>
+
+            <div>
+              <label for="aporte-motivo" class="block text-xs font-semibold text-slate-300 mb-1">Descrição / Motivo</label>
+              <input id="aporte-motivo" type="text" placeholder="Ex.: Reforço de caixa para compra de cobre..." class="input-dark w-full px-3.5 py-2 text-sm" />
+            </div>
+
+            <button type="submit" class="btn-accent-primary w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm">
+              ✓ Adicionar Dinheiro ao Caixa
+            </button>
+          </form>
+
+          <!-- Fazer Sangria de Caixa -->
+          <form id="sangria-form" class="surface-card p-4 sm:p-5 border border-rose-500/35 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+              <div>
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                  <span>🩸</span> Fazer Sangria de Caixa (Retirada)
+                </h3>
+                <p class="text-xs text-slate-400">Retira dinheiro do caixa para o dono, banco ou despesas com recibo.</p>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">- CAIXA</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="sangria-valor" class="block text-xs font-semibold text-slate-300 mb-1">Valor da Sangria (R$) *</label>
+                <input id="sangria-valor" type="number" inputmode="decimal" step="0.01" min="0.01" required placeholder="0,00" class="input-dark w-full px-3.5 py-2 text-sm font-bold text-rose-300" />
+              </div>
+              <div>
+                <label for="sangria-responsavel" class="block text-xs font-semibold text-slate-300 mb-1">Retirado por / Destino</label>
+                <input id="sangria-responsavel" type="text" placeholder="Ex.: Dono / Cofre / Depósito" class="input-dark w-full px-3.5 py-2 text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label for="sangria-motivo" class="block text-xs font-semibold text-slate-300 mb-1">Motivo da Sangria *</label>
+              <input id="sangria-motivo" type="text" required placeholder="Ex.: Sangria de excedente do caixa / Pró-labore..." class="input-dark w-full px-3.5 py-2 text-sm" />
+            </div>
+
+            <button type="submit" class="btn-sangria w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm">
+              ✓ Confirmar Sangria e Gerar Recibo
+            </button>
+          </form>
+        </div>
+
+        <!-- Filtros, Exportação e Tabela Unificada de Movimentações -->
+        <div class="surface-card p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              <button data-filter="all" class="filter-type-btn shrink-0 min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold bg-[#00FF9C] text-[#05110b]">
+                Todos
+              </button>
+              <button data-filter="compra" class="filter-type-btn shrink-0 min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10">
+                Compras (- Caixa)
+              </button>
+              <button data-filter="venda" class="filter-type-btn shrink-0 min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10">
+                Vendas (+ Caixa)
+              </button>
+              <button data-filter="aporte" class="filter-type-btn shrink-0 min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10">
+                Aportes (+ Caixa)
+              </button>
+              <button data-filter="sangria" class="filter-type-btn shrink-0 min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10">
+                Sangrias (- Caixa)
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <input
+                id="historico-search"
+                type="text"
+                placeholder="Buscar material, motivo ou pessoa..."
+                class="input-dark px-3.5 py-2 text-sm w-full sm:w-60"
+              />
+              <button
+                id="print-relatorio-btn"
+                type="button"
+                class="min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition"
+              >
+                🖨️ Imprimir
+              </button>
+              <button
+                id="export-csv-btn"
+                type="button"
+                class="min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold bg-[#00FF9C]/15 hover:bg-[#00FF9C]/25 text-[#00FF9C] border border-[#00FF9C]/35 transition"
+              >
+                📄 CSV
+              </button>
+              <button
+                id="export-json-btn"
+                type="button"
+                class="min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold bg-[#00d4ff]/15 hover:bg-[#00d4ff]/25 text-[#00d4ff] border border-[#00d4ff]/35 transition"
+              >
+                { } JSON
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[760px]">
+              <thead>
+                <tr class="border-b border-white/10 bg-white/[0.02] text-[11px] uppercase tracking-wider text-slate-400">
+                  <th class="py-3.5 px-3">Data/Hora</th>
+                  <th class="py-3.5 px-3">Tipo</th>
+                  <th class="py-3.5 px-3">Descrição / Material</th>
+                  <th class="py-3.5 px-3">Pessoa / Motivo</th>
+                  <th class="py-3.5 px-3 text-right">Peso</th>
+                  <th class="py-3.5 px-3 text-right">R$/kg</th>
+                  <th class="py-3.5 px-3 text-right">Impacto Caixa</th>
+                  <th class="py-3.5 px-3">Pgto</th>
+                  <th class="py-3.5 px-3 text-center">Recibo</th>
+                </tr>
+              </thead>
+              <tbody id="historico-tbody" class="divide-y divide-white/5 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 6: CONFIGURAÇÃO COM 5 SUBMENUS ==================== -->
+      <section id="tab-configuracao" class="tab-content hidden space-y-5 sm:space-y-6">
+        <div class="surface-card p-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar no-print">
+          <button data-cfg="identidade" type="button" class="cfg-subtab active shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 text-slate-300 hover:text-white transition">
+            1. Identidade & Capa
+          </button>
+          <button data-cfg="aparencia" type="button" class="cfg-subtab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 text-slate-300 hover:text-white transition">
+            2. Aparência & Balança
+          </button>
+          <button data-cfg="recibos" type="button" class="cfg-subtab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 text-slate-300 hover:text-white transition">
+            3. Recibos & Caixa
+          </button>
+          <button data-cfg="categorias" type="button" class="cfg-subtab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 text-slate-300 hover:text-white transition">
+            4. Categorias & Reajuste
+          </button>
+          <button data-cfg="licenca" type="button" class="cfg-subtab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 text-slate-300 hover:text-white transition">
+            5. Dados & Licença
+          </button>
+        </div>
+
+        <!-- SUBMENU 1: IDENTIDADE & CAPA -->
+        <div id="cfg-panel-identidade" class="cfg-panel surface-card p-4 sm:p-6 space-y-5">
+          <div class="border-b border-white/10 pb-3">
+            <h3 class="text-base sm:text-lg font-bold text-white">Identidade da Empresa, Logo da Pasta & Capa</h3>
+            <p class="text-xs text-slate-400">Por padrão carrega <code class="text-[#00FF9C]">logo.png</code> (com fallback para <code class="text-[#00FF9C]">logo.jpg</code>, <code class="text-[#00FF9C]">logo.webp</code>, <code class="text-[#00FF9C]">logo.svg</code>) da pasta do projeto, ou aceite upload/URL.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="cfg-company-name" class="block text-xs font-semibold text-slate-300 mb-1.5">Nome da Empresa / Sucata</label>
+              <input id="cfg-company-name" type="text" class="input-dark w-full px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="cfg-company-slogan" class="block text-xs font-semibold text-slate-300 mb-1.5">Slogan / Descrição da Capa</label>
+              <input id="cfg-company-slogan" type="text" class="input-dark w-full px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="cfg-company-phone" class="block text-xs font-semibold text-slate-300 mb-1.5">Telefone / WhatsApp</label>
+              <input id="cfg-company-phone" type="text" class="input-dark w-full px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="cfg-company-cnpj" class="block text-xs font-semibold text-slate-300 mb-1.5">CNPJ / Endereço da Unidade</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="cfg-company-cnpj" type="text" placeholder="CNPJ" class="input-dark w-full px-3 py-2 text-sm" />
+                <input id="cfg-company-address" type="text" placeholder="Endereço / Cidade" class="input-dark w-full px-3 py-2 text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-1">
+            <div class="p-4 rounded-2xl bg-[#08090A] border border-white/10 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#00FF9C]">Logo (Arquivo 'logo' da Pasta)</span>
+                <button id="cfg-clear-logo-btn" type="button" class="text-xs text-[#00FF9C] hover:underline font-semibold">Usar 'logo' da Pasta</button>
+              </div>
+              <input id="cfg-logo-file" type="file" accept="image/*" class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border file:border-white/10 file:bg-white/10 file:text-white file:font-semibold" />
+              <input id="cfg-logo-url" type="text" placeholder="Ex.: ./logo.png ou URL de imagem..." class="input-dark w-full px-3 py-2 text-xs" />
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#08090A] border border-white/10 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#00d4ff]">Imagem de Capa do Topo</span>
+                <button id="cfg-clear-cover-btn" type="button" class="text-xs text-rose-300 hover:underline">Restaurar Capa Padrão</button>
+              </div>
+              <input id="cfg-cover-file" type="file" accept="image/*" class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border file:border-white/10 file:bg-white/10 file:text-white file:font-semibold" />
+              <input id="cfg-cover-url" type="text" placeholder="Ou cole uma URL de imagem para a capa..." class="input-dark w-full px-3 py-2 text-xs" />
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#08090A] border border-white/10">
+            <div class="flex items-center justify-between text-xs font-semibold mb-2">
+              <label for="cfg-cover-overlay" class="text-slate-300">Escurecimento / Gradiente da Capa</label>
+              <span id="cfg-cover-overlay-val" class="text-[#00FF9C] font-bold">75%</span>
+            </div>
+            <input id="cfg-cover-overlay" type="range" min="20" max="95" step="5" class="w-full accent-[#00FF9C]" />
+          </div>
+
+          <div class="flex justify-end">
+            <button id="save-identidade-btn" type="button" class="btn-accent-primary px-6 py-2.5 rounded-xl text-sm w-full sm:w-auto">
+              ✓ Salvar Identidade & Capa
+            </button>
+          </div>
+        </div>
+
+        <!-- SUBMENU 2: APARÊNCIA & BALANÇA -->
+        <div id="cfg-panel-aparencia" class="cfg-panel hidden surface-card p-4 sm:p-6 space-y-5">
+          <div class="border-b border-white/10 pb-3">
+            <h3 class="text-base sm:text-lg font-bold text-white">Aparência & Comportamento da Balança</h3>
+            <p class="text-xs text-slate-400">Ajuste cores de destaque, casas decimais, incremento rápido, atalhos e densidade.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-[#08090A] border border-white/10 space-y-2">
+              <label for="cfg-accent-primary" class="block text-xs font-semibold text-slate-300">Cor Primária (Verde Neon padrão)</label>
+              <div class="flex items-center gap-3">
+                <input id="cfg-accent-primary" type="color" class="w-12 h-10 rounded-lg bg-transparent border border-white/15 cursor-pointer" />
+                <span id="cfg-accent-primary-hex" class="text-xs font-mono text-slate-300">#00FF9C</span>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#08090A] border border-white/10 space-y-2">
+              <label for="cfg-accent-secondary" class="block text-xs font-semibold text-slate-300">Cor Secundária (Ciano padrão)</label>
+              <div class="flex items-center gap-3">
+                <input id="cfg-accent-secondary" type="color" class="w-12 h-10 rounded-lg bg-transparent border border-white/15 cursor-pointer" />
+                <span id="cfg-accent-secondary-hex" class="text-xs font-mono text-slate-300">#00d4ff</span>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#08090A] border border-white/10 space-y-2">
+              <label for="cfg-weight-decimals" class="block text-xs font-semibold text-slate-300">Casas Decimais do Peso (kg)</label>
+              <select id="cfg-weight-decimals" class="input-dark w-full px-3 py-2 text-sm">
+                <option value="2">2 casas (ex.: 12,50 kg)</option>
+                <option value="3">3 casas (ex.: 12,500 kg)</option>
+              </select>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#08090A] border border-white/10 space-y-2">
+              <label for="cfg-quick-increment" class="block text-xs font-semibold text-slate-300">Incremento Rápido de Peso (kg)</label>
+              <select id="cfg-quick-increment" class="input-dark w-full px-3 py-2 text-sm">
+                <option value="5">+5 kg</option>
+                <option value="10">+10 kg</option>
+                <option value="25">+25 kg</option>
+                <option value="50">+50 kg</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="p-4 rounded-2xl bg-[#08090A] border border-white/10 flex items-center justify-between gap-3 cursor-pointer">
+              <div>
+                <div class="text-sm font-bold text-white">Atalhos de Teclado (F2 / F4)</div>
+                <div class="text-xs text-slate-400">F2 abre Compra e F4 abre Venda rapidamente.</div>
+              </div>
+              <input id="cfg-shortcuts-enabled" type="checkbox" class="w-5 h-5 rounded accent-[#00FF9C] shrink-0" />
+            </label>
+
+            <label class="p-4 rounded-2xl bg-[#08090A] border border-white/10 flex items-center justify-between gap-3 cursor-pointer">
+              <div>
+                <div class="text-sm font-bold text-white">Modo Compacto nas Tabelas</div>
+                <div class="text-xs text-slate-400">Reduz espaçamento vertical para exibir mais linhas.</div>
+              </div>
+              <input id="cfg-compact-mode" type="checkbox" class="w-5 h-5 rounded accent-[#00FF9C] shrink-0" />
+            </label>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+            <button id="reset-aparencia-btn" type="button" class="min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10">
+              ↺ Padrão Neon (#00FF9C / #00d4ff)
+            </button>
+            <button id="save-aparencia-btn" type="button" class="btn-accent-primary px-6 py-2.5 rounded-xl text-sm">
+              ✓ Aplicar Aparência & Balança
+            </button>
+          </div>
+        </div>
+
+        <!-- SUBMENU 3: RECIBOS & CAIXA -->
+        <div id="cfg-panel-recibos" class="cfg-panel hidden surface-card p-4 sm:p-6 space-y-5">
+          <div class="border-b border-white/10 pb-3">
+            <h3 class="text-base sm:text-lg font-bold text-white">Recibos, Formas de Pagamento & Regras de Estoque/Caixa</h3>
+            <p class="text-xs text-slate-400">Configure cabeçalho/rodapé do recibo, pagamentos e validação de saldo.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="cfg-receipt-header" class="block text-xs font-semibold text-slate-300 mb-1.5">Cabeçalho do Recibo</label>
+              <input id="cfg-receipt-header" type="text" class="input-dark w-full px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="cfg-receipt-footer" class="block text-xs font-semibold text-slate-300 mb-1.5">Rodapé do Recibo</label>
+              <input id="cfg-receipt-footer" type="text" class="input-dark w-full px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-[#08090A] border border-white/10 space-y-3">
+              <label class="flex items-center justify-between gap-3 cursor-pointer">
+                <span class="text-xs sm:text-sm font-semibold text-slate-200">Exibir observações no recibo</span>
+                <input id="cfg-receipt-show-obs" type="checkbox" class="w-5 h-5 accent-[#00FF9C] shrink-0" />
+              </label>
+              <label class="flex items-center justify-between gap-3 cursor-pointer">
+                <span class="text-xs sm:text-sm font-semibold text-slate-200">Exibir saldo atualizado no recibo</span>
+                <input id="cfg-receipt-show-balance" type="checkbox" class="w-5 h-5 accent-[#00FF9C] shrink-0" />
+              </label>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#08090A] border border-white/10 space-y-2">
+              <label for="cfg-stock-rule" class="block text-xs font-bold uppercase tracking-wider text-[#00d4ff]">Regra de Estoque na Venda</label>
+              <select id="cfg-stock-rule" class="input-dark w-full px-3 py-2 text-sm">
+                <option value="block">Bloquear venda quando peso exceder o saldo</option>
+                <option value="warn_allow">Apenas avisar e permitir lançar mesmo assim</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#08090A] border border-white/10 space-y-2">
+            <label for="cfg-payment-methods" class="block text-xs font-semibold text-slate-300">Formas de Pagamento Padrão (separadas por vírgula)</label>
+            <input id="cfg-payment-methods" type="text" class="input-dark w-full px-3.5 py-2.5 text-sm" />
+          </div>
+
+          <div class="flex justify-end">
+            <button id="save-recibos-btn" type="button" class="btn-accent-primary px-6 py-2.5 rounded-xl text-sm w-full sm:w-auto">
+              ✓ Salvar Regras de Recibos & Caixa
+            </button>
+          </div>
+        </div>
+
+        <!-- SUBMENU 4: CATEGORIAS & REAJUSTE -->
+        <div id="cfg-panel-categorias" class="cfg-panel hidden surface-card p-4 sm:p-6 space-y-6">
+          <div class="border-b border-white/10 pb-3">
+            <h3 class="text-base sm:text-lg font-bold text-white">Categorias Personalizadas & Reajuste em Lote</h3>
+            <p class="text-xs text-slate-400">Adicione categorias de sucata e aplique reajustes percentuais nos preços de compra e venda.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#08090A] border border-white/10 space-y-3">
+            <h4 class="text-sm font-bold text-white">Categorias de Sucata</h4>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="cfg-new-category" type="text" placeholder="Nova categoria (ex.: Eletrônicos, Inox)..." class="input-dark flex-1 px-3.5 py-2 text-sm" />
+              <button id="cfg-add-category-btn" type="button" class="btn-accent-primary px-4 py-2 rounded-xl text-xs font-bold">
+                + Adicionar Categoria
+              </button>
+            </div>
+            <div id="cfg-categories-list" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#08090A] border border-[#00d4ff]/25 space-y-4 tabular-nums-strict">
+            <div>
+              <h4 class="text-sm font-bold text-white">Reajuste Percentual em Lote (%)</h4>
+              <p class="text-xs text-slate-400">Ex.: digite <code class="text-[#00FF9C]">10</code> para aumentar 10% ou <code class="text-rose-300">-5</code> para reduzir 5%.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label for="bulk-target-cat" class="block text-xs font-semibold text-slate-300 mb-1">Escopo</label>
+                <select id="bulk-target-cat" class="input-dark w-full px-3 py-2 text-sm"></select>
+              </div>
+              <div>
+                <label for="bulk-pct-buy" class="block text-xs font-semibold text-slate-300 mb-1">Ajuste Compra (%)</label>
+                <input id="bulk-pct-buy" type="number" inputmode="decimal" step="0.1" placeholder="0" class="input-dark w-full px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="bulk-pct-sell" class="block text-xs font-semibold text-slate-300 mb-1">Ajuste Venda (%)</label>
+                <input id="bulk-pct-sell" type="number" inputmode="decimal" step="0.1" placeholder="0" class="input-dark w-full px-3 py-2 text-sm" />
+              </div>
+              <div class="flex items-end">
+                <button id="bulk-apply-btn" type="button" class="btn-accent-secondary w-full py-2.5 px-4 rounded-xl text-xs font-extrabold">
+                  ⚡ Aplicar Reajuste
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBMENU 5: DADOS, PWA & LICENÇA -->
+        <div id="cfg-panel-licenca" class="cfg-panel hidden surface-card p-4 sm:p-6 space-y-6">
+          <div class="border-b border-white/10 pb-3">
+            <h3 class="text-base sm:text-lg font-bold text-white">Dados, Backup Completo, PWA & Licença do Cliente</h3>
+            <p class="text-xs text-slate-400">Exportação/importação JSON, arquivos PWA com <code class="text-[#00FF9C]">logo.png</code>, limpeza e licença.</p>
+          </div>
+
+          <!-- Bloco PWA / Instalação no Celular -->
+          <div class="p-4 rounded-2xl bg-[#08090A] border border-[#00FF9C]/25 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-bold text-white">📲 Aplicativo no Celular (PWA com logo.png)</h4>
+                <p class="text-xs text-slate-400">
+                  O app já gera o manifest dinâmico apontando para <code class="text-[#00FF9C]">./logo.png</code>. Se publicar em servidor/hospedagem, você também pode baixar <code class="text-slate-200">manifest.json</code> e <code class="text-slate-200">sw.js</code> para colocar junto de <code class="text-[#00FF9C]">logo.png</code>.
+                </p>
+              </div>
+              <button type="button" onclick="triggerPwaInstall()" class="btn-accent-primary px-4 py-2 rounded-xl text-xs font-extrabold">
+                📲 Instalar App
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="downloadPwaManifest()" class="min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-[#00FF9C] border border-[#00FF9C]/30 transition">
+                ⬇ Baixar manifest.json
+              </button>
+              <button type="button" onclick="downloadServiceWorkerJs()" class="min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-[#00d4ff] border border-[#00d4ff]/30 transition">
+                ⬇ Baixar sw.js
+              </button>
+              <button type="button" onclick="copyManifestJson()" class="min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition">
+                📋 Copiar manifest.json
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#08090A] border border-white/10 space-y-3">
+            <h4 class="text-sm font-bold text-white">Backup & Manutenção de Dados</h4>
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" onclick="exportFullBackupJson()" class="btn-accent-primary px-4 py-2.5 rounded-xl text-xs font-bold">
+                ⬇ Exportar Backup Completo (JSON)
+              </button>
+              <label class="min-h-[44px] inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-[#00d4ff] border border-[#00d4ff]/30 cursor-pointer transition">
+                ⬆ Importar Backup JSON
+                <input id="cfg-import-json-input" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+              <button id="cfg-clear-history-btn" type="button" class="min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/35 transition">
+                🧹 Limpar Apenas Histórico
+              </button>
+              <button id="cfg-factory-reset-btn" type="button" class="min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition">
+                🗑️ Resetar Dados de Fábrica
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#08090A] border border-[#00FF9C]/25 space-y-4">
+            <div>
+              <h4 class="text-sm font-bold text-white">Controle de Licença / Assinatura</h4>
+              <p class="text-xs text-slate-400">Configure titular, chave de licença, vencimento e status operacional da unidade.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label for="cfg-lic-status" class="block text-xs font-semibold text-slate-300 mb-1">Status da Licença</label>
+                <select id="cfg-lic-status" class="input-dark w-full px-3 py-2 text-sm">
+                  <option value="Ativa">Ativa</option>
+                  <option value="Período de Teste">Período de Teste</option>
+                  <option value="Vencida">Vencida</option>
+                </select>
+              </div>
+              <div>
+                <label for="cfg-lic-holder" class="block text-xs font-semibold text-slate-300 mb-1">Titular / Proprietário</label>
+                <input id="cfg-lic-holder" type="text" class="input-dark w-full px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="cfg-lic-key" class="block text-xs font-semibold text-slate-300 mb-1">Chave / Código</label>
+                <input id="cfg-lic-key" type="text" class="input-dark w-full px-3 py-2 text-sm font-mono" />
+              </div>
+              <div>
+                <label for="cfg-lic-expiry" class="block text-xs font-semibold text-slate-300 mb-1">Validade</label>
+                <input id="cfg-lic-expiry" type="date" class="input-dark w-full px-3 py-2 text-sm" />
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 text-xs text-slate-400">
+              <span>Versão: <strong class="text-slate-200">SucataFlow PWA Mobile v3.1</strong> • Armazenamento: <strong class="text-slate-200">localStorage</strong></span>
+              <button id="save-licenca-btn" type="button" class="btn-accent-primary px-5 py-2.5 rounded-xl text-xs font-extrabold">
+                ✓ Salvar Dados de Licença
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Rápido de Aporte / Sangria (acessível de qualquer aba) -->
+  <div id="cash-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 no-print tabular-nums-strict">
+    <form id="cash-modal-form" class="surface-card max-w-md w-full p-5 sm:p-6 border border-white/15 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <h3 id="cash-modal-title" class="text-base font-bold text-white">Movimentação de Caixa</h3>
+          <p id="cash-modal-subtitle" class="text-xs text-slate-400">Saldo atual: R$ 0,00</p>
+        </div>
+        <button id="close-cash-modal" type="button" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-lg">✕</button>
+      </div>
+
+      <input type="hidden" id="cash-modal-mode" value="aporte" />
+
+      <div>
+        <label for="cash-modal-valor" class="block text-xs font-semibold text-slate-300 mb-1.5">Valor (R$) *</label>
+        <input id="cash-modal-valor" type="number" inputmode="decimal" step="0.01" min="0.01" required placeholder="0,00" class="input-dark w-full px-3.5 py-2.5 text-base font-bold" />
+      </div>
+
+      <div>
+        <label id="cash-modal-person-label" for="cash-modal-person" class="block text-xs font-semibold text-slate-300 mb-1.5">Responsável / Origem</label>
+        <input id="cash-modal-person" type="text" placeholder="Ex.: Dono do pátio" class="input-dark w-full px-3.5 py-2.5 text-sm" />
+      </div>
+
+      <div>
+        <label for="cash-modal-motivo" class="block text-xs font-semibold text-slate-300 mb-1.5">Motivo / Observação *</label>
+        <input id="cash-modal-motivo" type="text" required placeholder="Ex.: Fundo de caixa / Sangria" class="input-dark w-full px-3.5 py-2.5 text-sm" />
+      </div>
+
+      <div id="cash-modal-saldo-apos" class="p-3 rounded-xl bg-[#08090A] border border-white/10 text-xs text-slate-300 flex items-center justify-between">
+        <span>Saldo após operação:</span>
+        <strong id="cash-modal-preview" class="text-sm font-black text-[#00FF9C]">R$ 0,00</strong>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="submit" id="cash-modal-submit" class="btn-accent-primary px-5 py-2.5 rounded-xl text-xs font-extrabold flex-1 sm:flex-initial">
+          ✓ Confirmar
+        </button>
+        <button type="button" id="close-cash-modal-2" class="min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-slate-200">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal de Visualização / Impressão de Comprovante -->
+  <div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 no-print">
+    <div class="surface-card max-w-md w-full p-5 sm:p-6 border border-white/15 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 id="receipt-modal-title" class="text-base font-bold text-white">Comprovante de Operação</h3>
+        <button id="close-receipt-modal" type="button" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-lg">✕</button>
+      </div>
+      <div id="receipt-modal-body" class="p-4 rounded-xl bg-[#08090A] border border-white/10 text-sm text-slate-200 space-y-2 overflow-x-auto"></div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="modal-print-btn" type="button" class="btn-accent-primary px-4 py-2.5 rounded-xl text-xs font-bold flex-1 sm:flex-initial">
+          🖨️ Imprimir Agora
+        </button>
+        <button id="close-receipt-modal-2" type="button" class="min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-slate-200">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Instruções de Instalação PWA (iOS / Android / Navegador) -->
+  <div id="pwa-help-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 no-print">
+    <div class="surface-card max-w-md w-full p-5 sm:p-6 border border-[#00FF9C]/30 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div class="flex items-center gap-2.5">
+          <img id="pwa-modal-logo" alt="Logo" class="w-9 h-9 rounded-lg object-contain bg-black/60 border border-white/15 p-1" />
+          <h3 class="text-base font-bold text-white">Instalar na Tela Inicial do Celular</h3>
+        </div>
+        <button type="button" onclick="closePwaHelpModal()" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-lg">✕</button>
+      </div>
+
+      <div id="pwa-help-steps" class="text-xs sm:text-sm text-slate-300 space-y-3 leading-relaxed">
+        <p>O aplicativo está configurado para usar o arquivo <strong class="text-[#00FF9C]">logo</strong> da pasta do projeto (ex.: <code class="text-[#00FF9C]">./logo.png</code>) como ícone do app.</p>
+        <div class="p-3 rounded-xl bg-[#08090A] border border-white/10 space-y-1.5">
+          <strong class="text-white block">Android (Chrome / Edge / Samsung Internet):</strong>
+          <span>1. Toque no menu de 3 pontos (<strong>⋮</strong>) no canto superior.</span><br />
+          <span>2. Toque em <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.</span>
+        </div>
+        <div class="p-3 rounded-xl bg-[#08090A] border border-white/10 space-y-1.5">
+          <strong class="text-white block">iPhone / iPad (Safari):</strong>
+          <span>1. Toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima).</span><br />
+          <span>2. Role e toque em <strong>Adicionar à Tela de Início</strong>.</span>
+        </div>
+        <p class="text-xs text-slate-400">
+          Dica: para instalação automática sem bloqueios do navegador, abra esta página via <strong class="text-slate-200">HTTPS</strong> ou <strong class="text-slate-200">localhost</strong> com o arquivo <code class="text-[#00FF9C]">logo.png</code> na mesma pasta.
+        </p>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="closePwaHelpModal()" class="btn-accent-primary px-5 py-2.5 rounded-xl text-xs font-extrabold w-full sm:w-auto">
+          Entendi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * SucataFlow PWA Mobile — Caixa Operacional, Sangria, Compra/Venda & Estoque
+     * Utiliza o arquivo 'logo' da pasta do projeto (./logo.png com fallback para
+     * ./logo.jpg, ./logo.webp, ./logo.svg e logo padrão caso nenhum exista).
+     */
+    const STORAGE_KEYS = {
+      MATERIAIS: 'sucataflow_caixa_materiais_v1',
+      MOVIMENTACOES: 'sucataflow_caixa_movimentacoes_v1',
+      CONFIG: 'sucataflow_caixa_config_v1',
+      PWA_GUIDE_DISMISSED: 'sucataflow_pwa_guide_dismissed_v1'
+    };
+
+    const PROJECT_LOGO_CANDIDATES = ['./logo.png', './logo.jpg', './logo.jpeg', './logo.webp', './logo.svg'];
+
+    const DEFAULT_CATEGORIES = [
+      'Alumínio',
+      'Cobre',
+      'Ferro',
+      'Latão & Inox',
+      'Baterias',
+      'Plástico & Papel',
+      'Eletrônicos',
+      'Outros'
+    ];
+
+    const DEFAULT_CONFIG = {
+      companyName: 'SucataFlow',
+      slogan: 'Gestão de pesagem, compra e venda por kg, estoque em tempo real, caixa operacional com sangria e recibos rápidos.',
+      phone: '(19) 99999-0000',
+      cnpj: '00.000.000/0001-00',
+      address: 'Pátio Industrial — Limeira/SP',
+      logoSrc: '',
+      resolvedProjectLogo: './logo.png',
+      coverSrc: '',
+      coverOverlayOpacity: 75,
+      compactHero: false,
+      accentPrimary: '#00FF9C',
+      accentSecondary: '#00d4ff',
+      weightDecimals: 2,
+      quickIncrement: 10,
+      shortcutsEnabled: true,
+      compactMode: false,
+      receiptHeader: 'SUCATAFLOW — FERRO-VELHO E RECICLAGEM',
+      receiptFooter: 'Documento sem valor fiscal — Controle interno de caixa e balança',
+      receiptShowObs: true,
+      receiptShowBalance: true,
+      stockRule: 'block',
+      paymentMethods: ['Dinheiro', 'Pix', 'Transferência', 'Vale / Fiado'],
+      categories: [...DEFAULT_CATEGORIES],
+      license: {
+        status: 'Ativa',
+        holder: 'Proprietário da Unidade',
+        key: 'SCF-CAIXA-2026-9012',
+        expiry: '2026-12-31'
+      }
+    };
+
+    const DEFAULT_MATERIAIS = [
+      { id: 'mat-1', nome: 'Alumínio Latinha', categoria: 'Alumínio', precoCompra: 6.80, precoVenda: 8.60, saldoKg: 84.50, custoMedio: 6.80 },
+      { id: 'mat-2', nome: 'Alumínio Perfil', categoria: 'Alumínio', precoCompra: 11.50, precoVenda: 14.20, saldoKg: 42.00, custoMedio: 11.50 },
+      { id: 'mat-3', nome: 'Cobre Mel', categoria: 'Cobre', precoCompra: 46.00, precoVenda: 54.00, saldoKg: 19.30, custoMedio: 46.00 },
+      { id: 'mat-4', nome: 'Cobre Encapado', categoria: 'Cobre', precoCompra: 21.00, precoVenda: 26.50, saldoKg: 35.80, custoMedio: 21.00 },
+      { id: 'mat-5', nome: 'Ferro Pesado', categoria: 'Ferro', precoCompra: 0.95, precoVenda: 1.45, saldoKg: 620.00, custoMedio: 0.95 },
+      { id: 'mat-6', nome: 'Ferro Misto', categoria: 'Ferro', precoCompra: 0.70, precoVenda: 1.15, saldoKg: 310.00, custoMedio: 0.70 },
+      { id: 'mat-7', nome: 'Latão & Inox', categoria: 'Latão & Inox', precoCompra: 23.00, precoVenda: 28.50, saldoKg: 16.40, custoMedio: 23.00 },
+      { id: 'mat-8', nome: 'Bateria', categoria: 'Baterias', precoCompra: 4.50, precoVenda: 6.20, saldoKg: 54.00, custoMedio: 4.50 },
+      { id: 'mat-9', nome: 'Plástico', categoria: 'Plástico & Papel', precoCompra: 1.30, precoVenda: 2.10, saldoKg: 95.00, custoMedio: 1.30 }
+    ];
+
+    function createDefaultMovimentacoes() {
+      const now = Date.now();
+      return [
+        {
+          id: 'APT-100',
+          tipo: 'aporte',
+          dataIso: new Date(now - 1000 * 60 * 60 * 6).toISOString(),
+          materialId: null,
+          materialNome: 'Aporte do Dono (Fundo de Caixa)',
+          parceiro: 'Proprietário',
+          pesoKg: 0,
+          precoKg: 0,
+          total: 2000.00,
+          custoUnitarioBase: 0,
+          lucroEstimado: 0,
+          saldoCaixaApos: 2000.00,
+          saldoAposKg: null,
+          pagamento: 'Dinheiro',
+          observacao: 'Abertura de caixa inicial do dia'
+        },
+        {
+          id: 'CMP-101',
+          tipo: 'compra',
+          dataIso: new Date(now - 1000 * 60 * 60 * 5).toISOString(),
+          materialId: 'mat-1',
+          materialNome: 'Alumínio Latinha',
+          parceiro: 'José Catador',
+          pesoKg: 45.00,
+          precoKg: 6.80,
+          total: 306.00,
+          custoUnitarioBase: 6.80,
+          lucroEstimado: 0,
+          saldoCaixaApos: 1694.00,
+          saldoAposKg: 84.50,
+          pagamento: 'Dinheiro',
+          observacao: 'Latas prensadas limpas'
+        },
+        {
+          id: 'VND-102',
+          tipo: 'venda',
+          dataIso: new Date(now - 1000 * 60 * 60 * 3).toISOString(),
+          materialId: 'mat-5',
+          materialNome: 'Ferro Pesado',
+          parceiro: 'Fundição Horizonte',
+          pesoKg: 250.00,
+          precoKg: 1.45,
+          total: 362.50,
+          custoUnitarioBase: 0.95,
+          lucroEstimado: (1.45 - 0.95) * 250.00,
+          saldoCaixaApos: 2056.50,
+          saldoAposKg: 620.00,
+          pagamento: 'Pix',
+          observacao: 'Carga fechada caminhão toco'
+        },
+        {
+          id: 'SNG-103',
+          tipo: 'sangria',
+          dataIso: new Date(now - 1000 * 60 * 60 * 1).toISOString(),
+          materialId: null,
+          materialNome: 'Sangria de Caixa',
+          parceiro: 'Dono / Cofre',
+          pesoKg: 0,
+          precoKg: 0,
+          total: 500.00,
+          custoUnitarioBase: 0,
+          lucroEstimado: 0,
+          saldoCaixaApos: 1556.50,
+          saldoAposKg: null,
+          pagamento: 'Dinheiro',
+          observacao: 'Retirada de numerário para cofre'
+        }
+      ];
+    }
+
+    const state = {
+      materiais: [],
+      movimentacoes: [],
+      config: structuredClone(DEFAULT_CONFIG),
+      activeTab: 'inicio',
+      activeCfgSubtab: 'identidade',
+      historicoFilter: 'all',
+      lastCompra: null,
+      lastVenda: null,
+      currentReceiptHtml: '',
+      deferredInstallPrompt: null,
+      projectLogoFound: false,
+      manifestBlobUrl: ''
+    };
+
+    // ==================== PWA & LOGO DA PASTA DO PROJETO ====================
+    function getActiveLogoSrc() {
+      if (state.config.logoSrc) return state.config.logoSrc;
+      return state.config.resolvedProjectLogo || './logo.png';
+    }
+
+    function detectProjectLogoFile() {
+      if (state.config.logoSrc) {
+        applyLogoElements(state.config.logoSrc, 'Personalizada');
+        updatePwaManifestAndIcons();
+        return;
+      }
+
+      let idx = 0;
+      const tryNext = () => {
+        if (idx >= PROJECT_LOGO_CANDIDATES.length) {
+          state.projectLogoFound = false;
+          state.config.resolvedProjectLogo = './logo.png';
+          applyLogoElements('./logo.png', 'logo.png');
+          updatePwaManifestAndIcons();
+          return;
+        }
+        const candidate = PROJECT_LOGO_CANDIDATES[idx++];
+        const probe = new Image();
+        probe.onload = () => {
+          state.projectLogoFound = true;
+          state.config.resolvedProjectLogo = candidate;
+          applyLogoElements(candidate, candidate.replace('./', ''));
+          updatePwaManifestAndIcons();
+        };
+        probe.onerror = () => {
+          tryNext();
+        };
+        probe.src = `${candidate}?v=${Date.now()}`;
+      };
+
+      tryNext();
+    }
+
+    function applyLogoElements(src, badgeText) {
+      const customLogo = document.getElementById('hero-custom-logo');
+      const defaultLogo = document.getElementById('hero-default-logo');
+      const badge = document.getElementById('hero-logo-source-badge');
+      const guideLogo = document.getElementById('pwa-guide-logo');
+      const modalLogo = document.getElementById('pwa-modal-logo');
+
+      if (badge && badgeText) badge.textContent = badgeText;
+      if (guideLogo) guideLogo.src = src;
+      if (modalLogo) modalLogo.src = src;
+
+      if (customLogo && defaultLogo) {
+        customLogo.onerror = () => {
+          customLogo.classList.add('hidden');
+          defaultLogo.classList.remove('hidden');
+          defaultLogo.classList.add('flex');
+        };
+        customLogo.onload = () => {
+          customLogo.classList.remove('hidden');
+          defaultLogo.classList.add('hidden');
+          defaultLogo.classList.remove('flex');
+        };
+        customLogo.src = src;
+      }
+    }
+
+    function generateManifestObject() {
+      const logoUrl = state.config.logoSrc && !state.config.logoSrc.startsWith('data:')
+        ? state.config.logoSrc
+        : (state.config.resolvedProjectLogo || './logo.png');
+      const mime = logoUrl.endsWith('.svg')
+        ? 'image/svg+xml'
+        : logoUrl.endsWith('.webp')
+          ? 'image/webp'
+          : (logoUrl.endsWith('.jpg') || logoUrl.endsWith('.jpeg'))
+            ? 'image/jpeg'
+            : 'image/png';
+
+      const name = state.config.companyName || 'SucataFlow';
+      const shortName = name.slice(0, 12) || 'SucataFlow';
+
+      return {
+        name,
+        short_name: shortName,
+        description: state.config.slogan || DEFAULT_CONFIG.slogan,
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait-primary',
+        background_color: '#08090A',
+        theme_color: state.config.accentPrimary || '#00FF9C',
+        lang: 'pt-BR',
+        icons: [
+          {
+            src: logoUrl,
+            sizes: '192x192',
+            type: mime,
+            purpose: 'any'
+          },
+          {
+            src: logoUrl,
+            sizes: '512x512',
+            type: mime,
+            purpose: 'any maskable'
+          }
+        ]
+      };
+    }
+
+    function updatePwaManifestAndIcons() {
+      try {
+        const iconUrl = getActiveLogoSrc();
+        const appleLink = document.getElementById('apple-touch-icon-link');
+        const favLink = document.getElementById('favicon-link');
+        if (appleLink) appleLink.href = iconUrl;
+        if (favLink) favLink.href = iconUrl;
+
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) themeMeta.content = state.config.accentPrimary || '#00FF9C';
+
+        const manifestObj = generateManifestObject();
+        const blob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: 'application/manifest+json' });
+        if (state.manifestBlobUrl) {
+          URL.revokeObjectURL(state.manifestBlobUrl);
+        }
+        state.manifestBlobUrl = URL.createObjectURL(blob);
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.href = state.manifestBlobUrl;
+      } catch (err) {
+        console.warn('Atualização de manifest PWA ignorada:', err);
+      }
+    }
+
+    function registerSafeServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      if (window.location.protocol === 'file:') return;
+
+      try {
+        const swCode = `
+          const CACHE_NAME = 'sucataflow-pwa-cache-v1';
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => {
+                return cache.addAll(['./', './logo.png']).catch(() => {});
+              })
+            );
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(
+              caches.keys().then((keys) => Promise.all(
+                keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+              )).then(() => self.clients.claim())
+            );
+          });
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              fetch(event.request).catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch((err) => {
+          console.warn('Service Worker não registrado neste ambiente:', err);
+        });
+      } catch (err) {
+        console.warn('Falha ao inicializar Service Worker:', err);
+      }
+    }
+
+    function isStandaloneApp() {
+      return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function updatePwaUiStatus() {
+      const standalone = isStandaloneApp();
+      const topBtnLabel = document.getElementById('pwa-install-btn-label');
+      const guideCard = document.getElementById('pwa-mobile-guide-card');
+      const standaloneBadge = document.getElementById('pwa-standalone-badge');
+      const dismissed = localStorage.getItem(STORAGE_KEYS.PWA_GUIDE_DISMISSED) === '1';
+
+      if (standalone) {
+        if (topBtnLabel) topBtnLabel.textContent = 'App Instalado';
+        if (standaloneBadge) standaloneBadge.classList.remove('hidden');
+        if (guideCard) guideCard.classList.add('hidden');
+        return;
+      }
+
+      if (topBtnLabel) {
+        topBtnLabel.textContent = state.deferredInstallPrompt ? 'Instalar App' : 'Instalar no Celular';
+      }
+
+      if (guideCard) {
+        guideCard.classList.toggle('hidden', dismissed);
+      }
+    }
+
+    async function triggerPwaInstall() {
+      if (isStandaloneApp()) {
+        showToast('O SucataFlow já está rodando como aplicativo instalado!', 'info');
+        return;
+      }
+
+      if (state.deferredInstallPrompt) {
+        try {
+          state.deferredInstallPrompt.prompt();
+          const choice = await state.deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            showToast('Aplicativo instalado na tela inicial do celular!', 'success');
+          } else {
+            showToast('Instalação cancelada.', 'info');
+          }
+          state.deferredInstallPrompt = null;
+          updatePwaUiStatus();
+          return;
+        } catch (err) {
+          console.warn('Erro ao acionar prompt de instalação:', err);
+        }
+      }
+
+      openPwaHelpModal();
+    }
+
+    function openPwaHelpModal() {
+      const modal = document.getElementById('pwa-help-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closePwaHelpModal() {
+      const modal = document.getElementById('pwa-help-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function dismissPwaGuide() {
+      localStorage.setItem(STORAGE_KEYS.PWA_GUIDE_DISMISSED, '1');
+      updatePwaUiStatus();
+    }
+
+    function downloadPwaManifest() {
+      const json = JSON.stringify(generateManifestObject(), null, 2);
+      downloadFile(json, 'manifest.json', 'application/manifest+json');
+      showToast('Arquivo manifest.json baixado!', 'success');
+    }
+
+    function copyManifestJson() {
+      const json = JSON.stringify(generateManifestObject(), null, 2);
+      const ta = document.createElement('textarea');
+      ta.value = json;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Conteúdo do manifest.json copiado!', 'success');
+      } catch (err) {
+        showToast('Não foi possível copiar automaticamente.', 'error');
+      }
+      ta.remove();
+    }
+
+    function downloadServiceWorkerJs() {
+      const swContent = `const CACHE_NAME = 'sucataflow-pwa-v1';
+const ASSETS_TO_CACHE = [
+  './',
+  './sucataflow-pwa-mobile.html',
+  './logo.png',
+  './manifest.json'
+];
+
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE).catch(() => {}))
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) => Promise.all(
+      keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+    )).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    fetch(event.request).catch(() => caches.match(event.request))
+  );
+});
+`;
+      downloadFile(swContent, 'sw.js', 'application/javascript');
+      showToast('Arquivo sw.js baixado!', 'success');
+    }
+
+    // ==================== CÁLCULO DO CAIXA & UTILITÁRIOS ====================
+    function getCashSummary(list = state.movimentacoes) {
+      const aportes = list.filter((m) => m.tipo === 'aporte').reduce((s, m) => s + (Number(m.total) || 0), 0);
+      const vendas = list.filter((m) => m.tipo === 'venda').reduce((s, m) => s + (Number(m.total) || 0), 0);
+      const compras = list.filter((m) => m.tipo === 'compra').reduce((s, m) => s + (Number(m.total) || 0), 0);
+      const sangrias = list.filter((m) => m.tipo === 'sangria').reduce((s, m) => s + (Number(m.total) || 0), 0);
+
+      const entradas = aportes + vendas;
+      const saidas = compras + sangrias;
+      const saldoAtual = entradas - saidas;
+
+      return { aportes, vendas, compras, sangrias, entradas, saidas, saldoAtual };
+    }
+
+    function formatBRL(value) {
+      return (Number(value) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatKg(value) {
+      const dec = Number(state.config.weightDecimals) === 3 ? 3 : 2;
+      const num = Number(value) || 0;
+      return `${num.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec })} kg`;
+    }
+
+    function formatNum(value, decimals = 2) {
+      return (Number(value) || 0).toLocaleString('pt-BR', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function formatDateTime(isoString) {
+      const d = new Date(isoString);
+      if (isNaN(d.getTime())) return '-';
+      return d.toLocaleString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-[#0D1117] border-[#00FF9C]/50 text-white',
+        info: 'bg-[#0D1117] border-[#00d4ff]/50 text-white',
+        error: 'bg-[#160b0e] border-rose-500/60 text-rose-100'
+      };
+      const icons = { success: '✅', info: 'ℹ️', error: '⚠️' };
+      toast.className = `pointer-events-auto border rounded-xl px-4 py-3 shadow-2xl flex items-center gap-2.5 text-sm font-medium transition-all duration-200 ${styles[type] || styles.success}`;
+      toast.innerHTML = `<span class="text-base">${icons[type] || '✅'}</span><span class="flex-1">${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 220);
+      }, 3000);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.MATERIAIS, JSON.stringify(state.materiais));
+        localStorage.setItem(STORAGE_KEYS.MOVIMENTACOES, JSON.stringify(state.movimentacoes));
+        localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(state.config));
+      } catch (err) {
+        console.error('Erro ao salvar no localStorage:', err);
+        showToast('Erro ao salvar dados localmente.', 'error');
+      }
+    }
+
+    function loadState() {
+      try {
+        const rawMat = localStorage.getItem(STORAGE_KEYS.MATERIAIS);
+        const rawMov = localStorage.getItem(STORAGE_KEYS.MOVIMENTACOES);
+        const rawCfg = localStorage.getItem(STORAGE_KEYS.CONFIG);
+
+        state.materiais = rawMat ? JSON.parse(rawMat) : structuredClone(DEFAULT_MATERIAIS);
+        state.movimentacoes = rawMov ? JSON.parse(rawMov) : createDefaultMovimentacoes();
+
+        if (rawCfg) {
+          const parsedCfg = JSON.parse(rawCfg);
+          state.config = {
+            ...structuredClone(DEFAULT_CONFIG),
+            ...parsedCfg,
+            license: {
+              ...structuredClone(DEFAULT_CONFIG.license),
+              ...(parsedCfg.license || {})
+            }
+          };
+        } else {
+          state.config = structuredClone(DEFAULT_CONFIG);
+        }
+      } catch (err) {
+        console.error('Erro ao carregar dados:', err);
+        state.materiais = structuredClone(DEFAULT_MATERIAIS);
+        state.movimentacoes = createDefaultMovimentacoes();
+        state.config = structuredClone(DEFAULT_CONFIG);
+      }
+    }
+
+    function applyBrandingAndConfig() {
+      const cfg = state.config;
+
+      document.documentElement.style.setProperty('--accent-primary', cfg.accentPrimary || '#00FF9C');
+      document.documentElement.style.setProperty('--accent-secondary', cfg.accentSecondary || '#00d4ff');
+      document.body.classList.toggle('compact-mode', Boolean(cfg.compactMode));
+
+      document.querySelectorAll('[data-shortcut-hint]').forEach((el) => {
+        el.classList.toggle('hidden', !cfg.shortcutsEnabled);
+      });
+
+      const inc = Number(cfg.quickIncrement) || 10;
+      const compraIncBtn = document.getElementById('compra-inc-btn');
+      const vendaIncBtn = document.getElementById('venda-inc-btn');
+      if (compraIncBtn) {
+        compraIncBtn.textContent = `+${inc} kg`;
+        compraIncBtn.onclick = () => addPeso('compra-peso', inc);
+      }
+      if (vendaIncBtn) {
+        vendaIncBtn.textContent = `+${inc} kg`;
+        vendaIncBtn.onclick = () => addPeso('venda-peso', inc);
+      }
+
+      document.getElementById('hero-company-name').textContent = cfg.companyName || 'SucataFlow';
+      document.getElementById('hero-company-slogan').textContent = cfg.slogan || DEFAULT_CONFIG.slogan;
+      document.getElementById('hero-phone').textContent = `📞 ${cfg.phone || '-'}`;
+      document.getElementById('hero-cnpj').textContent = `🏢 CNPJ: ${cfg.cnpj || '-'}`;
+      document.getElementById('hero-address').textContent = `📍 ${cfg.address || '-'}`;
+
+      const heroInner = document.querySelector('#top-hero-banner > div.relative.z-10');
+      if (heroInner) {
+        heroInner.className = cfg.compactHero
+          ? 'relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-3 sm:py-4'
+          : 'relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8';
+      }
+      document.getElementById('hero-toggle-compact-btn').textContent = cfg.compactHero ? '↕ Expandir Capa' : '↕ Reduzir Capa';
+
+      if (cfg.logoSrc) {
+        applyLogoElements(cfg.logoSrc, 'Personalizada');
+      } else {
+        applyLogoElements(cfg.resolvedProjectLogo || './logo.png', (cfg.resolvedProjectLogo || './logo.png').replace('./', ''));
+      }
+
+      const coverLayer = document.getElementById('hero-cover-layer');
+      const coverFallback = document.getElementById('hero-cover-fallback');
+      const overlayLayer = document.getElementById('hero-cover-overlay');
+      const opacityDecimal = Math.min(0.95, Math.max(0.15, (Number(cfg.coverOverlayOpacity) || 75) / 100));
+      overlayLayer.style.background = `linear-gradient(180deg, rgba(8,9,10,${opacityDecimal * 0.85}) 0%, rgba(8,9,10,${opacityDecimal}) 70%, rgba(8,9,10,0.96) 100%)`;
+
+      if (cfg.coverSrc) {
+        coverLayer.style.backgroundImage = `url("${cfg.coverSrc.replace(/"/g, '%22')}")`;
+        coverFallback.classList.add('opacity-10');
+      } else {
+        coverLayer.style.backgroundImage = 'none';
+        coverFallback.classList.remove('opacity-10');
+      }
+
+      const cash = getCashSummary();
+      const totalKg = state.materiais.reduce((s, m) => s + (Number(m.saldoKg) || 0), 0);
+      const totalEst = state.materiais.reduce((s, m) => s + (Number(m.saldoKg) || 0) * (Number(m.precoVenda) || 0), 0);
+
+      document.getElementById('hero-kpi-kg').textContent = formatKg(totalKg);
+      const heroCashEl = document.getElementById('hero-kpi-cash');
+      heroCashEl.textContent = formatBRL(cash.saldoAtual);
+      heroCashEl.className = `text-xs sm:text-base font-black mt-0.5 truncate ${cash.saldoAtual >= 0 ? 'text-[#00FF9C]' : 'text-rose-400'}`;
+      document.getElementById('hero-kpi-est').textContent = formatBRL(totalEst);
+
+      const inicioSaldoEl = document.getElementById('inicio-caixa-saldo');
+      inicioSaldoEl.textContent = formatBRL(cash.saldoAtual);
+      inicioSaldoEl.className = `text-3xl sm:text-4xl font-black ${cash.saldoAtual >= 0 ? 'text-[#00FF9C]' : 'text-rose-400'}`;
+      document.getElementById('inicio-total-aportes').textContent = formatBRL(cash.aportes);
+      document.getElementById('inicio-total-vendas').textContent = formatBRL(cash.vendas);
+      document.getElementById('inicio-total-compras').textContent = formatBRL(cash.compras);
+      document.getElementById('inicio-total-sangrias').textContent = formatBRL(cash.sangrias);
+
+      const lic = cfg.license || DEFAULT_CONFIG.license;
+      document.getElementById('hero-license-label').textContent = `Licença ${lic.status} • ${lic.holder || 'Unidade'}`;
+      document.getElementById('hero-license-dot').className = `w-2 h-2 rounded-full shrink-0 ${lic.status === 'Vencida' ? 'bg-rose-400' : 'bg-[#00FF9C]'}`;
+
+      const banner = document.getElementById('license-banner');
+      if (lic.status === 'Vencida') {
+        banner.classList.remove('hidden');
+        document.getElementById('license-banner-title').textContent = 'Licença Vencida:';
+        document.getElementById('license-banner-msg').textContent = ` Validade em ${lic.expiry || '-'}. Renove ou atualize na aba Configuração.`;
+      } else if (lic.status === 'Período de Teste') {
+        banner.classList.remove('hidden');
+        document.getElementById('license-banner-title').textContent = 'Modo Avaliação / Teste:';
+        document.getElementById('license-banner-msg').textContent = ` Titular: ${lic.holder || '-'} • Validade: ${lic.expiry || '-'}.`;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      refreshCategorySelects();
+      refreshPaymentSelects();
+      updatePwaManifestAndIcons();
+      updatePwaUiStatus();
+    }
+
+    function refreshCategorySelects() {
+      const cats = Array.isArray(state.config.categories) && state.config.categories.length
+        ? state.config.categories
+        : DEFAULT_CATEGORIES;
+
+      document.querySelectorAll('.category-select').forEach((sel) => {
+        const cur = sel.value;
+        sel.innerHTML = '';
+        cats.forEach((c) => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          sel.appendChild(opt);
+        });
+        if (cur && cats.includes(cur)) sel.value = cur;
+      });
+
+      const bulkSel = document.getElementById('bulk-target-cat');
+      if (bulkSel) {
+        const curBulk = bulkSel.value;
+        bulkSel.innerHTML = '<option value="__ALL__">Todos os Materiais</option>';
+        cats.forEach((c) => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = `Categoria: ${c}`;
+          bulkSel.appendChild(opt);
+        });
+        if (curBulk && (curBulk === '__ALL__' || cats.includes(curBulk))) bulkSel.value = curBulk;
+      }
+    }
+
+    function refreshPaymentSelects() {
+      const methods = Array.isArray(state.config.paymentMethods) && state.config.paymentMethods.length
+        ? state.config.paymentMethods
+        : DEFAULT_CONFIG.paymentMethods;
+
+      document.querySelectorAll('.payment-select').forEach((sel) => {
+        const cur = sel.value;
+        sel.innerHTML = '';
+        methods.forEach((pm) => {
+          const opt = document.createElement('option');
+          opt.value = pm;
+          opt.textContent = pm;
+          sel.appendChild(opt);
+        });
+        if (cur && methods.includes(cur)) sel.value = cur;
+      });
+    }
+
+    function addPeso(inputId, amount) {
+      const el = document.getElementById(inputId);
+      const cur = parseFloat(el.value) || 0;
+      const dec = Number(state.config.weightDecimals) === 3 ? 3 : 2;
+      el.value = (cur + amount).toFixed(dec);
+      if (inputId === 'compra-peso') updateCompraPreview();
+      if (inputId === 'venda-peso') updateVendaPreview();
+    }
+
+    const VALID_TABS = ['inicio', 'dashboard', 'compra', 'venda', 'materiais', 'historico', 'configuracao'];
+
+    function switchTab(tabName) {
+      if (!VALID_TABS.includes(tabName)) return;
+      state.activeTab = tabName;
+
+      document.querySelectorAll('.tab-content').forEach((sec) => {
+        sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
+      });
+
+      document.querySelectorAll('.top-tab-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', isActive);
+        if (isActive) {
+          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+      });
+
+      if (tabName === 'compra') {
+        populateMaterialSelect('compra-material', 'precoCompra');
+        updateCompraPreview();
+      } else if (tabName === 'venda') {
+        populateMaterialSelect('venda-material', 'precoVenda');
+        updateVendaPreview();
+      } else if (tabName === 'dashboard') {
+        renderDashboard();
+      } else if (tabName === 'materiais') {
+        refreshCategorySelects();
+        renderMateriaisTable();
+      } else if (tabName === 'historico') {
+        renderHistorico();
+      } else if (tabName === 'configuracao') {
+        hydrateConfigInputs();
+        switchConfigSubtab(state.activeCfgSubtab);
+      }
+    }
+
+    function populateMaterialSelect(selectId, priceField, preferredId = null) {
+      const select = document.getElementById(selectId);
+      const currentVal = preferredId || select.value;
+      select.innerHTML = '';
+
+      if (state.materiais.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Nenhum material cadastrado';
+        select.appendChild(opt);
+        return;
+      }
+
+      state.materiais.forEach((mat) => {
+        const opt = document.createElement('option');
+        opt.value = mat.id;
+        opt.textContent = `${mat.nome} (${formatKg(mat.saldoKg)} disp.)`;
+        select.appendChild(opt);
+      });
+
+      if (currentVal && state.materiais.some((m) => m.id === currentVal)) {
+        select.value = currentVal;
+      } else {
+        select.value = state.materiais[0].id;
+      }
+
+      const selectedMat = state.materiais.find((m) => m.id === select.value);
+      if (selectedMat) {
+        if (selectId === 'compra-material') {
+          document.getElementById('compra-preco').value = Number(selectedMat[priceField] || 0).toFixed(2);
+        } else if (selectId === 'venda-material') {
+          document.getElementById('venda-preco').value = Number(selectedMat[priceField] || 0).toFixed(2);
+        }
+      }
+    }
+
+    // ==================== DASHBOARD ====================
+    function renderDashboard() {
+      const cash = getCashSummary();
+      const totalKg = state.materiais.reduce((acc, m) => acc + (Number(m.saldoKg) || 0), 0);
+      const valorEstimadoEstoque = state.materiais.reduce(
+        (acc, m) => acc + (Number(m.saldoKg) || 0) * (Number(m.precoVenda) || 0),
+        0
+      );
+
+      document.getElementById('kpi-estoque-kg').textContent = formatKg(totalKg);
+      document.getElementById('kpi-valor-estoque').textContent = formatBRL(valorEstimadoEstoque);
+      document.getElementById('kpi-total-comprado').textContent = formatBRL(cash.compras);
+      document.getElementById('kpi-total-vendido').textContent = formatBRL(cash.vendas);
+
+      const caixaDashEl = document.getElementById('kpi-saldo-caixa-dash');
+      caixaDashEl.textContent = formatBRL(cash.saldoAtual);
+      caixaDashEl.className = `text-2xl font-black mt-2 ${cash.saldoAtual >= 0 ? 'text-[#00FF9C]' : 'text-rose-400'}`;
+
+      const query = (document.getElementById('dashboard-search').value || '').trim().toLowerCase();
+      const tbody = document.getElementById('dashboard-stock-tbody');
+      tbody.innerHTML = '';
+
+      const filtered = state.materiais.filter(
+        (m) => m.nome.toLowerCase().includes(query) || m.categoria.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500">Nenhum material encontrado.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach((m) => {
+        const saldo = Number(m.saldoKg) || 0;
+        const custoMed = Number(m.custoMedio ?? m.precoCompra) || 0;
+        const valEst = saldo * (Number(m.precoVenda) || 0);
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-white/[0.03] transition';
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 font-bold text-white">${escapeHtml(m.nome)}</td>
+          <td class="py-3.5 px-4">
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">
+              ${escapeHtml(m.categoria)}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 text-right font-bold ${saldo > 0 ? 'text-[#00FF9C]' : 'text-slate-500'}">${formatKg(saldo)}</td>
+          <td class="py-3.5 px-4 text-right text-slate-300">${formatBRL(custoMed)}</td>
+          <td class="py-3.5 px-4 text-right text-amber-300 font-medium">${formatBRL(m.precoCompra)}</td>
+          <td class="py-3.5 px-4 text-right text-[#00d4ff] font-medium">${formatBRL(m.precoVenda)}</td>
+          <td class="py-3.5 px-4 text-right font-bold text-white">${formatBRL(valEst)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ==================== COMPRA & CAIXA ====================
+    function updateCompraPreview() {
+      const matId = document.getElementById('compra-material').value;
+      const peso = parseFloat(document.getElementById('compra-peso').value) || 0;
+      const preco = parseFloat(document.getElementById('compra-preco').value) || 0;
+      const mat = state.materiais.find((m) => m.id === matId);
+      const cash = getCashSummary();
+
+      const saldoAtual = mat ? Number(mat.saldoKg) || 0 : 0;
+      const saldoApos = saldoAtual + Math.max(0, peso);
+      const total = Math.max(0, peso) * Math.max(0, preco);
+      const caixaApos = cash.saldoAtual - total;
+
+      document.getElementById('compra-total-preview').textContent = formatBRL(total);
+      document.getElementById('compra-saldo-atual').textContent = formatKg(saldoAtual);
+      document.getElementById('compra-saldo-apos').textContent = formatKg(saldoApos);
+      document.getElementById('compra-caixa-atual').textContent = formatBRL(cash.saldoAtual);
+
+      const caixaAposEl = document.getElementById('compra-caixa-apos');
+      caixaAposEl.textContent = formatBRL(caixaApos);
+      caixaAposEl.className = caixaApos >= 0 ? 'text-[#00FF9C] font-bold' : 'text-rose-400 font-bold';
+
+      const alertEl = document.getElementById('compra-cash-alert');
+      if (total > cash.saldoAtual + 0.001) {
+        alertEl.classList.remove('hidden');
+      } else {
+        alertEl.classList.add('hidden');
+      }
+    }
+
+    function buildReceiptHtml(mov) {
+      const cfg = state.config;
+      const titles = {
+        compra: 'COMPROVANTE DE COMPRA (ENTRADA • -CAIXA)',
+        venda: 'COMPROVANTE DE VENDA (SAÍDA ESTOQUE • +CAIXA)',
+        aporte: 'COMPROVANTE DE APORTE DE CAIXA (+ ENTRADA)',
+        sangria: 'COMPROVANTE DE SANGRIA DE CAIXA (- RETIRADA)'
+      };
+      const titulo = titles[mov.tipo] || 'COMPROVANTE DE OPERAÇÃO';
+      const isMaterial = mov.tipo === 'compra' || mov.tipo === 'venda';
+      const personLabel =
+        mov.tipo === 'compra'
+          ? 'Fornecedor / Cliente'
+          : mov.tipo === 'venda'
+            ? 'Comprador / Parceiro'
+            : mov.tipo === 'sangria'
+              ? 'Retirado por / Destino'
+              : 'Responsável / Origem';
+
+      return `
+        <div style="font-family: 'Courier New', Courier, monospace; line-height: 1.45;">
+          <div style="text-align:center; border-bottom:1px dashed #666; padding-bottom:8px; margin-bottom:8px;">
+            <strong style="font-size:14px;">${escapeHtml(cfg.receiptHeader || cfg.companyName)}</strong><br/>
+            <span>${titulo}</span><br/>
+            <small>Nº ${escapeHtml(mov.id)} | ${escapeHtml(formatDateTime(mov.dataIso))}</small>
+          </div>
+          <div><strong>${personLabel}:</strong> ${escapeHtml(mov.parceiro || 'Proprietário')}</div>
+          <div><strong>${isMaterial ? 'Material' : 'Operação'}:</strong> ${escapeHtml(mov.materialNome)}</div>
+          ${isMaterial ? `<div><strong>Peso:</strong> ${escapeHtml(formatKg(mov.pesoKg))}</div>` : ''}
+          ${isMaterial ? `<div><strong>Valor Unitário:</strong> ${escapeHtml(formatBRL(mov.precoKg))}/kg</div>` : ''}
+          <div><strong>Pagamento / Meio:</strong> ${escapeHtml(mov.pagamento)}</div>
+          ${cfg.receiptShowBalance && typeof mov.saldoCaixaApos === 'number' ? `<div><strong>Saldo em Caixa após:</strong> ${escapeHtml(formatBRL(mov.saldoCaixaApos))}</div>` : ''}
+          ${cfg.receiptShowBalance && isMaterial && typeof mov.saldoAposKg === 'number' ? `<div><strong>Estoque após operação:</strong> ${escapeHtml(formatKg(mov.saldoAposKg))}</div>` : ''}
+          ${cfg.receiptShowObs && mov.observacao ? `<div><strong>Obs. / Motivo:</strong> ${escapeHtml(mov.observacao)}</div>` : ''}
+          <div style="border-top:1px dashed #666; margin-top:8px; padding-top:8px; font-size:15px;">
+            <strong>VALOR: ${escapeHtml(formatBRL(mov.total))}</strong>
+          </div>
+          <div style="text-align:center; margin-top:10px; font-size:11px;">
+            ${escapeHtml(cfg.receiptFooter || DEFAULT_CONFIG.receiptFooter)}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleCompraSubmit(e) {
+      e.preventDefault();
+      const matId = document.getElementById('compra-material').value;
+      const fornecedor = (document.getElementById('compra-fornecedor').value || '').trim() || 'Avulso';
+      const pesoKg = parseFloat(document.getElementById('compra-peso').value);
+      const precoKg = parseFloat(document.getElementById('compra-preco').value);
+      const pagamento = document.getElementById('compra-pagamento').value;
+      const observacao = (document.getElementById('compra-obs').value || '').trim();
+
+      const mat = state.materiais.find((m) => m.id === matId);
+      if (!mat) {
+        showToast('Selecione um material válido.', 'error');
+        return;
+      }
+      if (!pesoKg || pesoKg <= 0 || !precoKg || precoKg <= 0) {
+        showToast('Informe peso e preço por kg maiores que zero.', 'error');
+        return;
+      }
+
+      const total = Number((pesoKg * precoKg).toFixed(2));
+      const saldoAnterior = Number(mat.saldoKg) || 0;
+      const custoAnterior = Number(mat.custoMedio ?? mat.precoCompra) || precoKg;
+      const novoSaldo = Number((saldoAnterior + pesoKg).toFixed(3));
+
+      mat.custoMedio =
+        novoSaldo > 0
+          ? Number(((saldoAnterior * custoAnterior + pesoKg * precoKg) / novoSaldo).toFixed(4))
+          : precoKg;
+      mat.saldoKg = novoSaldo;
+      mat.precoCompra = precoKg;
+
+      const cashAntes = getCashSummary().saldoAtual;
+      const saldoCaixaApos = Number((cashAntes - total).toFixed(2));
+
+      const mov = {
+        id: `CMP-${Date.now().toString().slice(-6)}`,
+        tipo: 'compra',
+        dataIso: new Date().toISOString(),
+        materialId: mat.id,
+        materialNome: mat.nome,
+        parceiro: fornecedor,
+        pesoKg,
+        precoKg,
+        total,
+        custoUnitarioBase: precoKg,
+        lucroEstimado: 0,
+        saldoAposKg: novoSaldo,
+        saldoCaixaApos,
+        pagamento,
+        observacao
+      };
+
+      state.movimentacoes.unshift(mov);
+      state.lastCompra = mov;
+      saveState();
+
+      document.getElementById('compra-last-receipt').innerHTML = buildReceiptHtml(mov);
+      document.getElementById('compra-print-last-btn').disabled = false;
+
+      document.getElementById('compra-peso').value = '';
+      document.getElementById('compra-fornecedor').value = '';
+      document.getElementById('compra-obs').value = '';
+
+      renderAll();
+      populateMaterialSelect('compra-material', 'precoCompra', mat.id);
+      updateCompraPreview();
+      showToast(`Compra registrada (-${formatBRL(total)} no caixa). Saldo: ${formatBRL(saldoCaixaApos)}.`, 'success');
+    }
+
+    // ==================== VENDA & CAIXA ====================
+    function updateVendaPreview() {
+      const matId = document.getElementById('venda-material').value;
+      const peso = parseFloat(document.getElementById('venda-peso').value) || 0;
+      const preco = parseFloat(document.getElementById('venda-preco').value) || 0;
+      const mat = state.materiais.find((m) => m.id === matId);
+      const cash = getCashSummary();
+
+      const disponivel = mat ? Number(mat.saldoKg) || 0 : 0;
+      const custoBase = mat ? Number(mat.custoMedio ?? mat.precoCompra) || 0 : 0;
+      const total = Math.max(0, peso) * Math.max(0, preco);
+      const lucro = Math.max(0, peso) * (Math.max(0, preco) - custoBase);
+      const caixaApos = cash.saldoAtual + total;
+
+      const exceeds = peso > disponivel + 0.0001;
+      const alertEl = document.getElementById('venda-stock-alert');
+      if (exceeds) {
+        alertEl.classList.remove('hidden');
+        alertEl.textContent =
+          state.config.stockRule === 'block'
+            ? '⚠️ Peso excede o saldo disponível! A regra atual bloqueia a venda.'
+            : '⚠️ Peso excede o saldo disponível! A regra atual avisa e permite lançar.';
+      } else {
+        alertEl.classList.add('hidden');
+      }
+
+      document.getElementById('venda-total-preview').textContent = formatBRL(total);
+      document.getElementById('venda-disponivel').textContent = formatKg(disponivel);
+      document.getElementById('venda-caixa-apos').textContent = formatBRL(caixaApos);
+      document.getElementById('venda-custo-base').textContent = `${formatBRL(custoBase)}/kg`;
+
+      const lucroEl = document.getElementById('venda-lucro-preview');
+      lucroEl.textContent = formatBRL(lucro);
+      lucroEl.className = `text-xl font-extrabold mt-0.5 ${lucro >= 0 ? 'text-[#00FF9C]' : 'text-rose-400'}`;
+    }
+
+    function handleVendaSubmit(e) {
+      e.preventDefault();
+      const matId = document.getElementById('venda-material').value;
+      const comprador = (document.getElementById('venda-comprador').value || '').trim() || 'Avulso';
+      const pesoKg = parseFloat(document.getElementById('venda-peso').value);
+      const precoKg = parseFloat(document.getElementById('venda-preco').value);
+      const pagamento = document.getElementById('venda-pagamento').value;
+
+      const mat = state.materiais.find((m) => m.id === matId);
+      if (!mat) {
+        showToast('Selecione um material válido.', 'error');
+        return;
+      }
+      if (!pesoKg || pesoKg <= 0 || !precoKg || precoKg <= 0) {
+        showToast('Informe peso e preço de venda maiores que zero.', 'error');
+        return;
+      }
+
+      const disponivel = Number(mat.saldoKg) || 0;
+      if (pesoKg > disponivel + 0.0001) {
+        if (state.config.stockRule === 'block') {
+          showToast(`Estoque insuficiente! Disponível: ${formatKg(disponivel)}.`, 'error');
+          return;
+        }
+        showToast(`Aviso: venda lançada acima do saldo (${formatKg(disponivel)}).`, 'info');
+      }
+
+      const custoBase = Number(mat.custoMedio ?? mat.precoCompra) || 0;
+      const total = Number((pesoKg * precoKg).toFixed(2));
+      const lucroEstimado = Number((pesoKg * (precoKg - custoBase)).toFixed(2));
+      const novoSaldo = Number(Math.max(0, disponivel - pesoKg).toFixed(3));
+
+      mat.saldoKg = novoSaldo;
+      mat.precoVenda = precoKg;
+
+      const cashAntes = getCashSummary().saldoAtual;
+      const saldoCaixaApos = Number((cashAntes + total).toFixed(2));
+
+      const mov = {
+        id: `VND-${Date.now().toString().slice(-6)}`,
+        tipo: 'venda',
+        dataIso: new Date().toISOString(),
+        materialId: mat.id,
+        materialNome: mat.nome,
+        parceiro: comprador,
+        pesoKg,
+        precoKg,
+        total,
+        custoUnitarioBase: custoBase,
+        lucroEstimado,
+        saldoAposKg: novoSaldo,
+        saldoCaixaApos,
+        pagamento,
+        observacao: ''
+      };
+
+      state.movimentacoes.unshift(mov);
+      state.lastVenda = mov;
+      saveState();
+
+      document.getElementById('venda-last-receipt').innerHTML = buildReceiptHtml(mov);
+      document.getElementById('venda-print-last-btn').disabled = false;
+
+      document.getElementById('venda-peso').value = '';
+      document.getElementById('venda-comprador').value = '';
+
+      renderAll();
+      populateMaterialSelect('venda-material', 'precoVenda', mat.id);
+      updateVendaPreview();
+      showToast(`Venda concluída (+${formatBRL(total)} no caixa). Saldo: ${formatBRL(saldoCaixaApos)}.`, 'info');
+    }
+
+    // ==================== APORTE (COLOCAR DINHEIRO) & SANGRIA ====================
+    function registerCashOperation({ mode, valor, pessoa, motivo, pagamento = 'Dinheiro' }) {
+      const amount = Number(valor);
+      if (!amount || amount <= 0) {
+        showToast('Informe um valor maior que zero.', 'error');
+        return false;
+      }
+
+      const cleanReason = (motivo || '').trim();
+      if (!cleanReason) {
+        showToast('Informe o motivo da operação.', 'error');
+        return false;
+      }
+
+      const cashAntes = getCashSummary().saldoAtual;
+      if (mode === 'sangria' && amount > cashAntes + 0.001) {
+        showToast(`Saldo em caixa insuficiente para sangria! Disponível: ${formatBRL(cashAntes)}.`, 'error');
+        return false;
+      }
+
+      const isAporte = mode === 'aporte';
+      const saldoCaixaApos = Number((isAporte ? cashAntes + amount : cashAntes - amount).toFixed(2));
+
+      const mov = {
+        id: `${isAporte ? 'APT' : 'SNG'}-${Date.now().toString().slice(-6)}`,
+        tipo: isAporte ? 'aporte' : 'sangria',
+        dataIso: new Date().toISOString(),
+        materialId: null,
+        materialNome: isAporte ? 'Aporte de Caixa (Dono)' : 'Sangria de Caixa',
+        parceiro: (pessoa || '').trim() || (isAporte ? 'Proprietário' : 'Dono / Cofre'),
+        pesoKg: 0,
+        precoKg: 0,
+        total: Number(amount.toFixed(2)),
+        custoUnitarioBase: 0,
+        lucroEstimado: 0,
+        saldoAposKg: null,
+        saldoCaixaApos,
+        pagamento: pagamento || 'Dinheiro',
+        observacao: cleanReason
+      };
+
+      state.movimentacoes.unshift(mov);
+      saveState();
+      renderAll();
+      updateCompraPreview();
+      updateVendaPreview();
+
+      if (isAporte) {
+        showToast(`+${formatBRL(amount)} colocados no caixa! Saldo atual: ${formatBRL(saldoCaixaApos)}.`, 'success');
+      } else {
+        showToast(`Sangria de ${formatBRL(amount)} realizada! Saldo atual: ${formatBRL(saldoCaixaApos)}.`, 'info');
+      }
+
+      openReceiptModal(mov.id);
+      return true;
+    }
+
+    function openCashModal(mode) {
+      const modal = document.getElementById('cash-modal');
+      const isAporte = mode === 'aporte';
+      const cash = getCashSummary();
+
+      document.getElementById('cash-modal-mode').value = isAporte ? 'aporte' : 'sangria';
+      document.getElementById('cash-modal-title').textContent = isAporte
+        ? '💵 Colocar Dinheiro no Caixa (Aporte)'
+        : '🩸 Fazer Sangria de Caixa (Retirada)';
+      document.getElementById('cash-modal-subtitle').textContent = `Saldo atual em caixa: ${formatBRL(cash.saldoAtual)}`;
+      document.getElementById('cash-modal-person-label').textContent = isAporte ? 'Responsável / Origem' : 'Retirado por / Destino';
+      document.getElementById('cash-modal-person').value = isAporte ? 'Proprietário' : 'Dono / Cofre';
+      document.getElementById('cash-modal-valor').value = '';
+      document.getElementById('cash-modal-motivo').value = '';
+
+      const submitBtn = document.getElementById('cash-modal-submit');
+      submitBtn.className = isAporte
+        ? 'btn-accent-primary px-5 py-2.5 rounded-xl text-xs font-extrabold flex-1 sm:flex-initial'
+        : 'btn-sangria px-5 py-2.5 rounded-xl text-xs font-extrabold flex-1 sm:flex-initial';
+      submitBtn.textContent = isAporte ? '✓ Adicionar ao Caixa' : '✓ Confirmar Sangria';
+
+      updateCashModalPreview();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('cash-modal-valor').focus();
+    }
+
+    function updateCashModalPreview() {
+      const mode = document.getElementById('cash-modal-mode').value;
+      const val = parseFloat(document.getElementById('cash-modal-valor').value) || 0;
+      const cash = getCashSummary().saldoAtual;
+      const after = mode === 'aporte' ? cash + val : cash - val;
+      const el = document.getElementById('cash-modal-preview');
+      el.textContent = formatBRL(after);
+      el.className = `text-sm font-black ${after >= 0 ? 'text-[#00FF9C]' : 'text-rose-400'}`;
+    }
+
+    function closeCashModal() {
+      const modal = document.getElementById('cash-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==================== MATERIAIS ====================
+    function resetMaterialForm() {
+      document.getElementById('material-edit-id').value = '';
+      document.getElementById('material-form-title').textContent = 'Novo Material';
+      document.getElementById('material-submit-btn').textContent = '+ Salvar Material';
+      document.getElementById('material-cancel-btn').classList.add('hidden');
+      document.getElementById('material-form').reset();
+      refreshCategorySelects();
+    }
+
+    function startEditMaterial(id) {
+      const mat = state.materiais.find((m) => m.id === id);
+      if (!mat) return;
+      refreshCategorySelects();
+      document.getElementById('material-edit-id').value = mat.id;
+      document.getElementById('material-nome').value = mat.nome;
+      document.getElementById('material-categoria').value = mat.categoria;
+      document.getElementById('material-preco-compra').value = Number(mat.precoCompra).toFixed(2);
+      document.getElementById('material-preco-venda').value = Number(mat.precoVenda).toFixed(2);
+      document.getElementById('material-saldo').value = Number(mat.saldoKg).toFixed(2);
+
+      document.getElementById('material-form-title').textContent = `Editando: ${mat.nome}`;
+      document.getElementById('material-submit-btn').textContent = '✓ Atualizar Material';
+      document.getElementById('material-cancel-btn').classList.remove('hidden');
+      document.getElementById('material-nome').focus();
+    }
+
+    function deleteMaterial(id) {
+      const mat = state.materiais.find((m) => m.id === id);
+      if (!mat) return;
+      state.materiais = state.materiais.filter((m) => m.id !== id);
+      saveState();
+      renderAll();
+      if (document.getElementById('material-edit-id').value === id) resetMaterialForm();
+      showToast(`Material "${mat.nome}" removido.`, 'info');
+    }
+
+    function handleMaterialSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('material-edit-id').value;
+      const nome = (document.getElementById('material-nome').value || '').trim();
+      const categoria = document.getElementById('material-categoria').value;
+      const precoCompra = parseFloat(document.getElementById('material-preco-compra').value);
+      const precoVenda = parseFloat(document.getElementById('material-preco-venda').value);
+      const saldoKg = parseFloat(document.getElementById('material-saldo').value);
+
+      if (!nome || isNaN(precoCompra) || isNaN(precoVenda) || isNaN(saldoKg)) {
+        showToast('Preencha todos os campos obrigatórios corretamente.', 'error');
+        return;
+      }
+
+      if (editId) {
+        const mat = state.materiais.find((m) => m.id === editId);
+        if (mat) {
+          mat.nome = nome;
+          mat.categoria = categoria;
+          mat.precoCompra = precoCompra;
+          mat.precoVenda = precoVenda;
+          mat.saldoKg = saldoKg;
+          if (!mat.custoMedio) mat.custoMedio = precoCompra;
+          showToast(`Material "${nome}" atualizado!`, 'success');
+        }
+      } else {
+        state.materiais.push({
+          id: `mat-${Date.now()}`,
+          nome,
+          categoria,
+          precoCompra,
+          precoVenda,
+          saldoKg,
+          custoMedio: precoCompra
+        });
+        showToast(`Material "${nome}" cadastrado!`, 'success');
+      }
+
+      saveState();
+      resetMaterialForm();
+      renderAll();
+    }
+
+    function renderMateriaisTable() {
+      const query = (document.getElementById('materiais-search').value || '').trim().toLowerCase();
+      const tbody = document.getElementById('materiais-tbody');
+      tbody.innerHTML = '';
+
+      const list = state.materiais.filter(
+        (m) => m.nome.toLowerCase().includes(query) || m.categoria.toLowerCase().includes(query)
+      );
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500">Nenhum material encontrado.</td></tr>`;
+        return;
+      }
+
+      list.forEach((m) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-white/[0.03] transition';
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 font-bold text-white">${escapeHtml(m.nome)}</td>
+          <td class="py-3.5 px-4 text-xs text-slate-300">${escapeHtml(m.categoria)}</td>
+          <td class="py-3.5 px-4 text-right text-amber-300 font-semibold">${formatBRL(m.precoCompra)}</td>
+          <td class="py-3.5 px-4 text-right text-[#00d4ff] font-semibold">${formatBRL(m.precoVenda)}</td>
+          <td class="py-3.5 px-4 text-right font-bold text-[#00FF9C]">${formatKg(m.saldoKg)}</td>
+          <td class="py-3.5 px-4 text-center whitespace-nowrap">
+            <button type="button" onclick="startEditMaterial('${m.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white mr-1.5 transition">Editar</button>
+            <button type="button" onclick="deleteMaterial('${m.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">Excluir</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ==================== HISTÓRICO, CAIXA & RELATÓRIOS ====================
+    function getFilteredMovimentacoes() {
+      const query = (document.getElementById('historico-search').value || '').trim().toLowerCase();
+      return state.movimentacoes.filter((mv) => {
+        const matchType = state.historicoFilter === 'all' || mv.tipo === state.historicoFilter;
+        const matchText =
+          !query ||
+          (mv.materialNome || '').toLowerCase().includes(query) ||
+          (mv.parceiro || '').toLowerCase().includes(query) ||
+          (mv.observacao || '').toLowerCase().includes(query) ||
+          (mv.id || '').toLowerCase().includes(query);
+        return matchType && matchText;
+      });
+    }
+
+    function renderHistorico() {
+      const overallCash = getCashSummary(state.movimentacoes);
+      const filtered = getFilteredMovimentacoes();
+      const filteredCash = getCashSummary(filtered);
+
+      const saldoEl = document.getElementById('caixa-saldo-atual');
+      saldoEl.textContent = formatBRL(overallCash.saldoAtual);
+      saldoEl.className = `text-2xl sm:text-3xl font-black mt-1 ${overallCash.saldoAtual >= 0 ? 'text-[#00FF9C]' : 'text-rose-400'}`;
+
+      document.getElementById('caixa-entradas').textContent = formatBRL(filteredCash.entradas);
+      document.getElementById('caixa-detalhe-entradas').textContent =
+        `Vendas: ${formatBRL(filteredCash.vendas)} • Aportes: ${formatBRL(filteredCash.aportes)}`;
+
+      document.getElementById('caixa-saidas').textContent = formatBRL(filteredCash.saidas);
+      document.getElementById('caixa-detalhe-saidas').textContent =
+        `Compras: ${formatBRL(filteredCash.compras)} • Sangrias: ${formatBRL(filteredCash.sangrias)}`;
+
+      const tbody = document.getElementById('historico-tbody');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-500">Nenhuma movimentação encontrada para o filtro atual.</td></tr>`;
+        return;
+      }
+
+      const typeMeta = {
+        compra: { label: 'Compra', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30', sign: '-', valCls: 'text-rose-300' },
+        venda: { label: 'Venda', cls: 'bg-[#00d4ff]/15 text-[#00d4ff] border-[#00d4ff]/30', sign: '+', valCls: 'text-[#00FF9C]' },
+        aporte: { label: 'Aporte', cls: 'bg-[#00FF9C]/15 text-[#00FF9C] border-[#00FF9C]/30', sign: '+', valCls: 'text-[#00FF9C]' },
+        sangria: { label: 'Sangria', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/30', sign: '-', valCls: 'text-rose-400' }
+      };
+
+      filtered.forEach((mv) => {
+        const meta = typeMeta[mv.tipo] || typeMeta.compra;
+        const isMaterial = mv.tipo === 'compra' || mv.tipo === 'venda';
+        const infoSecundaria = [mv.parceiro, mv.observacao].filter(Boolean).join(' • ') || '-';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-white/[0.03] transition';
+        tr.innerHTML = `
+          <td class="py-3 px-3 text-xs text-slate-400 whitespace-nowrap">${escapeHtml(formatDateTime(mv.dataIso))}</td>
+          <td class="py-3 px-3 whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase border ${meta.cls}">
+              ${meta.label}
+            </span>
+          </td>
+          <td class="py-3 px-3 font-semibold text-white">${escapeHtml(mv.materialNome)}</td>
+          <td class="py-3 px-3 text-slate-300 text-xs">${escapeHtml(infoSecundaria)}</td>
+          <td class="py-3 px-3 text-right font-semibold text-white whitespace-nowrap">${isMaterial ? formatKg(mv.pesoKg) : '—'}</td>
+          <td class="py-3 px-3 text-right text-slate-300 whitespace-nowrap">${isMaterial ? formatBRL(mv.precoKg) : '—'}</td>
+          <td class="py-3 px-3 text-right font-extrabold ${meta.valCls} whitespace-nowrap">${meta.sign} ${formatBRL(mv.total)}</td>
+          <td class="py-3 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(mv.pagamento || '-')}</td>
+          <td class="py-3 px-3 text-center whitespace-nowrap">
+            <button type="button" onclick="openReceiptModal('${mv.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-slate-200 transition">Recibo</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openReceiptModal(movId) {
+      const mv = state.movimentacoes.find((m) => m.id === movId);
+      if (!mv) return;
+      const html = buildReceiptHtml(mv);
+      state.currentReceiptHtml = html;
+      const labels = { compra: 'Recibo de Compra', venda: 'Recibo de Venda', aporte: 'Recibo de Aporte', sangria: 'Recibo de Sangria' };
+      document.getElementById('receipt-modal-title').textContent = `${labels[mv.tipo] || 'Recibo'} • ${mv.id}`;
+      document.getElementById('receipt-modal-body').innerHTML = html;
+      const modal = document.getElementById('receipt-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReceiptModal() {
+      const modal = document.getElementById('receipt-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function printHtmlContent(htmlContent) {
+      const printArea = document.getElementById('print-area');
+      printArea.innerHTML = htmlContent;
+      window.print();
+    }
+
+    function printRelatorioCaixa() {
+      const overallCash = getCashSummary(state.movimentacoes);
+      const filtered = getFilteredMovimentacoes();
+
+      const rowsHtml = filtered
+        .map((m) => {
+          const sign = m.tipo === 'venda' || m.tipo === 'aporte' ? '+' : '-';
+          return `
+          <tr>
+            <td style="border-bottom:1px solid #ddd;padding:6px;">${escapeHtml(formatDateTime(m.dataIso))}</td>
+            <td style="border-bottom:1px solid #ddd;padding:6px;">${escapeHtml(String(m.tipo).toUpperCase())}</td>
+            <td style="border-bottom:1px solid #ddd;padding:6px;">${escapeHtml(m.materialNome)}</td>
+            <td style="border-bottom:1px solid #ddd;padding:6px;">${escapeHtml(m.parceiro || '-')}</td>
+            <td style="border-bottom:1px solid #ddd;padding:6px;">${escapeHtml(m.observacao || '-')}</td>
+            <td style="border-bottom:1px solid #ddd;padding:6px;text-align:right;">${sign} ${escapeHtml(formatBRL(m.total))}</td>
+          </tr>
+        `;
+        })
+        .join('');
+
+      printHtmlContent(`
+        <div style="font-family: Arial, sans-serif; color: #000; padding: 12px;">
+          <h2 style="margin:0 0 4px 0;">${escapeHtml(state.config.companyName)} — Relatório de Caixa & Movimentações</h2>
+          <p style="margin:0 0 12px 0; font-size:12px;">Emitido em: ${escapeHtml(new Date().toLocaleString('pt-BR'))}</p>
+          <p style="font-size:13px;">
+            <strong>Saldo Atual em Caixa:</strong> ${escapeHtml(formatBRL(overallCash.saldoAtual))} &nbsp;|&nbsp;
+            <strong>Aportes:</strong> ${escapeHtml(formatBRL(overallCash.aportes))} &nbsp;|&nbsp;
+            <strong>Vendas:</strong> ${escapeHtml(formatBRL(overallCash.vendas))} &nbsp;|&nbsp;
+            <strong>Compras:</strong> ${escapeHtml(formatBRL(overallCash.compras))} &nbsp;|&nbsp;
+            <strong>Sangrias:</strong> ${escapeHtml(formatBRL(overallCash.sangrias))}
+          </p>
+          <table style="width:100%; border-collapse:collapse; font-size:12px; margin-top:10px;">
+            <thead>
+              <tr style="background:#f3f4f6;">
+                <th style="border-bottom:1px solid #999;padding:6px;text-align:left;">Data/Hora</th>
+                <th style="border-bottom:1px solid #999;padding:6px;text-align:left;">Tipo</th>
+                <th style="border-bottom:1px solid #999;padding:6px;text-align:left;">Descrição</th>
+                <th style="border-bottom:1px solid #999;padding:6px;text-align:left;">Pessoa</th>
+                <th style="border-bottom:1px solid #999;padding:6px;text-align:left;">Motivo/Obs</th>
+                <th style="border-bottom:1px solid #999;padding:6px;text-align:right;">Valor</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `);
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportFullBackupJson() {
+      const payload = {
+        sistema: 'SucataFlow',
+        exportadoEm: new Date().toISOString(),
+        config: state.config,
+        materiais: state.materiais,
+        movimentacoes: state.movimentacoes
+      };
+      downloadFile(JSON.stringify(payload, null, 2), `sucataflow-caixa-backup-${Date.now()}.json`, 'application/json');
+      showToast('Backup completo JSON exportado!', 'info');
+    }
+
+    function exportCsv() {
+      const headers = ['ID', 'DataHora', 'Tipo', 'Descricao_Material', 'Pessoa', 'Peso_kg', 'Preco_kg', 'Impacto_Caixa_R$', 'Pagamento', 'Motivo_Observacao'];
+      const lines = [headers.join(';')];
+
+      state.movimentacoes.forEach((m) => {
+        const sign = m.tipo === 'venda' || m.tipo === 'aporte' ? '' : '-';
+        const row = [
+          m.id,
+          formatDateTime(m.dataIso),
+          m.tipo.toUpperCase(),
+          m.materialNome,
+          m.parceiro || '-',
+          m.pesoKg ? formatNum(m.pesoKg, 2) : '0,00',
+          m.precoKg ? formatNum(m.precoKg, 2) : '0,00',
+          `${sign}${formatNum(m.total, 2)}`,
+          m.pagamento || '',
+          (m.observacao || '').replace(/;/g, ',')
+        ].map((cell) => `"${String(cell).replace(/"/g, '""')}"`);
+        lines.push(row.join(';'));
+      });
+
+      downloadFile('\uFEFF' + lines.join('\n'), `sucataflow-caixa-movimentacoes-${Date.now()}.csv`, 'text/csv;charset=utf-8;');
+      showToast('Planilha CSV exportada!', 'success');
+    }
+
+    // ==================== CONFIGURAÇÃO (5 SUBMENUS) ====================
+    function switchConfigSubtab(subtab) {
+      state.activeCfgSubtab = subtab;
+      document.querySelectorAll('.cfg-subtab').forEach((btn) => {
+        const isActive = btn.dataset.cfg === subtab;
+        btn.classList.toggle('active', isActive);
+        if (isActive) {
+          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+      });
+      document.querySelectorAll('.cfg-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `cfg-panel-${subtab}`);
+      });
+      if (subtab === 'categorias') {
+        renderCategoriesBadges();
+        refreshCategorySelects();
+      }
+    }
+
+    function hydrateConfigInputs() {
+      const cfg = state.config;
+      document.getElementById('cfg-company-name').value = cfg.companyName || '';
+      document.getElementById('cfg-company-slogan').value = cfg.slogan || '';
+      document.getElementById('cfg-company-phone').value = cfg.phone || '';
+      document.getElementById('cfg-company-cnpj').value = cfg.cnpj || '';
+      document.getElementById('cfg-company-address').value = cfg.address || '';
+      document.getElementById('cfg-logo-url').value = cfg.logoSrc && !cfg.logoSrc.startsWith('data:') ? cfg.logoSrc : '';
+      document.getElementById('cfg-cover-url').value = cfg.coverSrc && !cfg.coverSrc.startsWith('data:') ? cfg.coverSrc : '';
+      document.getElementById('cfg-cover-overlay').value = cfg.coverOverlayOpacity ?? 75;
+      document.getElementById('cfg-cover-overlay-val').textContent = `${cfg.coverOverlayOpacity ?? 75}%`;
+
+      document.getElementById('cfg-accent-primary').value = cfg.accentPrimary || '#00FF9C';
+      document.getElementById('cfg-accent-primary-hex').textContent = cfg.accentPrimary || '#00FF9C';
+      document.getElementById('cfg-accent-secondary').value = cfg.accentSecondary || '#00d4ff';
+      document.getElementById('cfg-accent-secondary-hex').textContent = cfg.accentSecondary || '#00d4ff';
+      document.getElementById('cfg-weight-decimals').value = String(cfg.weightDecimals || 2);
+      document.getElementById('cfg-quick-increment').value = String(cfg.quickIncrement || 10);
+      document.getElementById('cfg-shortcuts-enabled').checked = Boolean(cfg.shortcutsEnabled);
+      document.getElementById('cfg-compact-mode').checked = Boolean(cfg.compactMode);
+
+      document.getElementById('cfg-receipt-header').value = cfg.receiptHeader || '';
+      document.getElementById('cfg-receipt-footer').value = cfg.receiptFooter || '';
+      document.getElementById('cfg-receipt-show-obs').checked = Boolean(cfg.receiptShowObs);
+      document.getElementById('cfg-receipt-show-balance').checked = Boolean(cfg.receiptShowBalance);
+      document.getElementById('cfg-stock-rule').value = cfg.stockRule || 'block';
+      document.getElementById('cfg-payment-methods').value = (cfg.paymentMethods || []).join(', ');
+
+      renderCategoriesBadges();
+      refreshCategorySelects();
+
+      const lic = cfg.license || DEFAULT_CONFIG.license;
+      document.getElementById('cfg-lic-status').value = lic.status || 'Ativa';
+      document.getElementById('cfg-lic-holder').value = lic.holder || '';
+      document.getElementById('cfg-lic-key').value = lic.key || '';
+      document.getElementById('cfg-lic-expiry').value = lic.expiry || '';
+    }
+
+    function readImageFileAsDataUrl(fileInput, callback) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (file.size > 2.5 * 1024 * 1024) {
+        showToast('Escolha uma imagem de até 2,5 MB para manter boa performance.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => callback(String(ev.target.result || ''));
+      reader.readAsDataURL(file);
+    }
+
+    function saveIdentidadeConfig() {
+      const cfg = state.config;
+      cfg.companyName = (document.getElementById('cfg-company-name').value || '').trim() || 'SucataFlow';
+      cfg.slogan = (document.getElementById('cfg-company-slogan').value || '').trim() || DEFAULT_CONFIG.slogan;
+      cfg.phone = (document.getElementById('cfg-company-phone').value || '').trim();
+      cfg.cnpj = (document.getElementById('cfg-company-cnpj').value || '').trim();
+      cfg.address = (document.getElementById('cfg-company-address').value || '').trim();
+      cfg.coverOverlayOpacity = Number(document.getElementById('cfg-cover-overlay').value) || 75;
+
+      const logoUrl = (document.getElementById('cfg-logo-url').value || '').trim();
+      const coverUrl = (document.getElementById('cfg-cover-url').value || '').trim();
+      if (logoUrl) cfg.logoSrc = logoUrl;
+      if (coverUrl) cfg.coverSrc = coverUrl;
+
+      saveState();
+      applyBrandingAndConfig();
+      showToast('Identidade e capa salvas com sucesso!', 'success');
+    }
+
+    function saveAparenciaConfig() {
+      const cfg = state.config;
+      cfg.accentPrimary = document.getElementById('cfg-accent-primary').value || '#00FF9C';
+      cfg.accentSecondary = document.getElementById('cfg-accent-secondary').value || '#00d4ff';
+      cfg.weightDecimals = Number(document.getElementById('cfg-weight-decimals').value) === 3 ? 3 : 2;
+      cfg.quickIncrement = Number(document.getElementById('cfg-quick-increment').value) || 10;
+      cfg.shortcutsEnabled = document.getElementById('cfg-shortcuts-enabled').checked;
+      cfg.compactMode = document.getElementById('cfg-compact-mode').checked;
+
+      saveState();
+      applyBrandingAndConfig();
+      renderAll();
+      showToast('Aparência e opções da balança aplicadas!', 'success');
+    }
+
+    function saveRecibosConfig() {
+      const cfg = state.config;
+      cfg.receiptHeader = (document.getElementById('cfg-receipt-header').value || '').trim() || DEFAULT_CONFIG.receiptHeader;
+      cfg.receiptFooter = (document.getElementById('cfg-receipt-footer').value || '').trim() || DEFAULT_CONFIG.receiptFooter;
+      cfg.receiptShowObs = document.getElementById('cfg-receipt-show-obs').checked;
+      cfg.receiptShowBalance = document.getElementById('cfg-receipt-show-balance').checked;
+      cfg.stockRule = document.getElementById('cfg-stock-rule').value || 'block';
+
+      const rawMethods = (document.getElementById('cfg-payment-methods').value || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      cfg.paymentMethods = rawMethods.length ? rawMethods : [...DEFAULT_CONFIG.paymentMethods];
+
+      saveState();
+      refreshPaymentSelects();
+      updateVendaPreview();
+      showToast('Regras de recibos, pagamento e estoque salvas!', 'success');
+    }
+
+    function renderCategoriesBadges() {
+      const wrap = document.getElementById('cfg-categories-list');
+      wrap.innerHTML = '';
+      (state.config.categories || []).forEach((cat) => {
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#131922] border border-white/10 text-xs font-semibold text-slate-200';
+        chip.innerHTML = `
+          <span>${escapeHtml(cat)}</span>
+          <button type="button" onclick="removeCategory('${escapeHtml(cat.replace(/'/g, "\\'"))}')" class="text-slate-400 hover:text-rose-400 font-bold" title="Remover categoria">×</button>
+        `;
+        wrap.appendChild(chip);
+      });
+    }
+
+    function addCategory() {
+      const input = document.getElementById('cfg-new-category');
+      const name = (input.value || '').trim();
+      if (!name) return;
+      if (!Array.isArray(state.config.categories)) state.config.categories = [...DEFAULT_CATEGORIES];
+      if (state.config.categories.some((c) => c.toLowerCase() === name.toLowerCase())) {
+        showToast('Essa categoria já existe.', 'error');
+        return;
+      }
+      state.config.categories.push(name);
+      input.value = '';
+      saveState();
+      renderCategoriesBadges();
+      refreshCategorySelects();
+      showToast(`Categoria "${name}" adicionada!`, 'success');
+    }
+
+    function removeCategory(catName) {
+      if ((state.config.categories || []).length <= 1) {
+        showToast('Mantenha ao menos uma categoria cadastrada.', 'error');
+        return;
+      }
+      state.config.categories = state.config.categories.filter((c) => c !== catName);
+      saveState();
+      renderCategoriesBadges();
+      refreshCategorySelects();
+      showToast(`Categoria "${catName}" removida.`, 'info');
+    }
+
+    function applyBulkPriceAdjustment() {
+      const target = document.getElementById('bulk-target-cat').value;
+      const pctBuy = parseFloat(document.getElementById('bulk-pct-buy').value) || 0;
+      const pctSell = parseFloat(document.getElementById('bulk-pct-sell').value) || 0;
+
+      if (pctBuy === 0 && pctSell === 0) {
+        showToast('Informe um percentual de ajuste para compra e/ou venda.', 'error');
+        return;
+      }
+
+      let count = 0;
+      state.materiais.forEach((m) => {
+        if (target === '__ALL__' || m.categoria === target) {
+          if (pctBuy !== 0) {
+            m.precoCompra = Number(Math.max(0.01, (Number(m.precoCompra) || 0) * (1 + pctBuy / 100)).toFixed(2));
+          }
+          if (pctSell !== 0) {
+            m.precoVenda = Number(Math.max(0.01, (Number(m.precoVenda) || 0) * (1 + pctSell / 100)).toFixed(2));
+          }
+          count++;
+        }
+      });
+
+      document.getElementById('bulk-pct-buy').value = '';
+      document.getElementById('bulk-pct-sell').value = '';
+      saveState();
+      renderAll();
+      showToast(`Reajuste aplicado em ${count} material(is)!`, 'success');
+    }
+
+    function saveLicencaConfig() {
+      state.config.license = {
+        status: document.getElementById('cfg-lic-status').value || 'Ativa',
+        holder: (document.getElementById('cfg-lic-holder').value || '').trim(),
+        key: (document.getElementById('cfg-lic-key').value || '').trim(),
+        expiry: document.getElementById('cfg-lic-expiry').value || ''
+      };
+      saveState();
+      applyBrandingAndConfig();
+      showToast('Dados de licença atualizados!', 'success');
+    }
+
+    function handleImportFullBackup(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(String(ev.target.result || '{}'));
+          if (!Array.isArray(data.materiais) || !Array.isArray(data.movimentacoes)) {
+            showToast('Arquivo JSON inválido ou incompleto.', 'error');
+            return;
+          }
+          state.materiais = data.materiais;
+          state.movimentacoes = data.movimentacoes;
+          if (data.config && typeof data.config === 'object') {
+            state.config = {
+              ...structuredClone(DEFAULT_CONFIG),
+              ...data.config,
+              license: { ...structuredClone(DEFAULT_CONFIG.license), ...(data.config.license || {}) }
+            };
+          }
+          saveState();
+          applyBrandingAndConfig();
+          detectProjectLogoFile();
+          hydrateConfigInputs();
+          renderAll();
+          updateCompraPreview();
+          updateVendaPreview();
+          showToast('Backup completo restaurado com sucesso!', 'success');
+        } catch (err) {
+          showToast('Falha ao ler o arquivo JSON.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function clearOnlyHistory() {
+      state.movimentacoes = [];
+      state.lastCompra = null;
+      state.lastVenda = null;
+      saveState();
+      renderAll();
+      updateCompraPreview();
+      updateVendaPreview();
+      showToast('Histórico e movimentações de caixa zerados.', 'info');
+    }
+
+    function factoryResetAll() {
+      state.materiais = structuredClone(DEFAULT_MATERIAIS);
+      state.movimentacoes = createDefaultMovimentacoes();
+      state.config = structuredClone(DEFAULT_CONFIG);
+      state.lastCompra = null;
+      state.lastVenda = null;
+      saveState();
+      applyBrandingAndConfig();
+      detectProjectLogoFile();
+      hydrateConfigInputs();
+      renderAll();
+      updateCompraPreview();
+      updateVendaPreview();
+      showToast('Sistema restaurado para os dados de exemplo!', 'info');
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderMateriaisTable();
+      renderHistorico();
+      applyBrandingAndConfig();
+    }
+
+    // ==================== EVENTOS ====================
+    function bindEvents() {
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        state.deferredInstallPrompt = e;
+        updatePwaUiStatus();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        state.deferredInstallPrompt = null;
+        updatePwaUiStatus();
+        showToast('SucataFlow instalado com sucesso!', 'success');
+      });
+
+      document.querySelectorAll('.top-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('hero-toggle-compact-btn').addEventListener('click', () => {
+        state.config.compactHero = !state.config.compactHero;
+        saveState();
+        applyBrandingAndConfig();
+      });
+      document.getElementById('hero-reset-demo-btn').addEventListener('click', factoryResetAll);
+
+      document.getElementById('dashboard-search').addEventListener('input', renderDashboard);
+      document.getElementById('materiais-search').addEventListener('input', renderMateriaisTable);
+      document.getElementById('historico-search').addEventListener('input', renderHistorico);
+
+      document.querySelectorAll('.filter-type-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.historicoFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-type-btn').forEach((b) => {
+            const active = b.dataset.filter === state.historicoFilter;
+            b.className = active
+              ? 'filter-type-btn shrink-0 min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold bg-[#00FF9C] text-[#05110b]'
+              : 'filter-type-btn shrink-0 min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10';
+          });
+          renderHistorico();
+        });
+      });
+
+      document.getElementById('aporte-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const valor = parseFloat(document.getElementById('aporte-valor').value);
+        const pagamento = document.getElementById('aporte-pagamento').value;
+        const motivo = document.getElementById('aporte-motivo').value || 'Aporte de caixa pelo proprietário';
+        const ok = registerCashOperation({
+          mode: 'aporte',
+          valor,
+          pessoa: 'Proprietário',
+          motivo,
+          pagamento
+        });
+        if (ok) {
+          document.getElementById('aporte-valor').value = '';
+          document.getElementById('aporte-motivo').value = '';
+        }
+      });
+
+      document.getElementById('sangria-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const valor = parseFloat(document.getElementById('sangria-valor').value);
+        const responsavel = document.getElementById('sangria-responsavel').value || 'Dono / Cofre';
+        const motivo = document.getElementById('sangria-motivo').value;
+        const ok = registerCashOperation({
+          mode: 'sangria',
+          valor,
+          pessoa: responsavel,
+          motivo,
+          pagamento: 'Dinheiro'
+        });
+        if (ok) {
+          document.getElementById('sangria-valor').value = '';
+          document.getElementById('sangria-responsavel').value = '';
+          document.getElementById('sangria-motivo').value = '';
+        }
+      });
+
+      document.getElementById('cash-modal-valor').addEventListener('input', updateCashModalPreview);
+      document.getElementById('cash-modal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const mode = document.getElementById('cash-modal-mode').value;
+        const valor = parseFloat(document.getElementById('cash-modal-valor').value);
+        const pessoa = document.getElementById('cash-modal-person').value;
+        const motivo = document.getElementById('cash-modal-motivo').value;
+        const ok = registerCashOperation({ mode, valor, pessoa, motivo, pagamento: 'Dinheiro' });
+        if (ok) closeCashModal();
+      });
+      document.getElementById('close-cash-modal').addEventListener('click', closeCashModal);
+      document.getElementById('close-cash-modal-2').addEventListener('click', closeCashModal);
+      document.getElementById('cash-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'cash-modal') closeCashModal();
+      });
+
+      document.getElementById('compra-material').addEventListener('change', () => {
+        const mat = state.materiais.find((m) => m.id === document.getElementById('compra-material').value);
+        if (mat) document.getElementById('compra-preco').value = Number(mat.precoCompra || 0).toFixed(2);
+        updateCompraPreview();
+      });
+      document.getElementById('compra-peso').addEventListener('input', updateCompraPreview);
+      document.getElementById('compra-preco').addEventListener('input', updateCompraPreview);
+      document.getElementById('compra-form').addEventListener('submit', handleCompraSubmit);
+      document.getElementById('compra-limpar-btn').addEventListener('click', () => {
+        document.getElementById('compra-peso').value = '';
+        document.getElementById('compra-fornecedor').value = '';
+        document.getElementById('compra-obs').value = '';
+        updateCompraPreview();
+      });
+      document.getElementById('compra-print-last-btn').addEventListener('click', () => {
+        if (state.lastCompra) printHtmlContent(buildReceiptHtml(state.lastCompra));
+      });
+
+      document.getElementById('venda-material').addEventListener('change', () => {
+        const mat = state.materiais.find((m) => m.id === document.getElementById('venda-material').value);
+        if (mat) document.getElementById('venda-preco').value = Number(mat.precoVenda || 0).toFixed(2);
+        updateVendaPreview();
+      });
+      document.getElementById('venda-peso').addEventListener('input', updateVendaPreview);
+      document.getElementById('venda-preco').addEventListener('input', updateVendaPreview);
+      document.getElementById('venda-form').addEventListener('submit', handleVendaSubmit);
+      document.getElementById('venda-limpar-btn').addEventListener('click', () => {
+        document.getElementById('venda-peso').value = '';
+        document.getElementById('venda-comprador').value = '';
+        updateVendaPreview();
+      });
+      document.getElementById('venda-print-last-btn').addEventListener('click', () => {
+        if (state.lastVenda) printHtmlContent(buildReceiptHtml(state.lastVenda));
+      });
+
+      document.getElementById('material-form').addEventListener('submit', handleMaterialSubmit);
+      document.getElementById('material-cancel-btn').addEventListener('click', resetMaterialForm);
+
+      document.getElementById('print-relatorio-btn').addEventListener('click', printRelatorioCaixa);
+      document.getElementById('export-csv-btn').addEventListener('click', exportCsv);
+      document.getElementById('export-json-btn').addEventListener('click', exportFullBackupJson);
+
+      document.getElementById('close-receipt-modal').addEventListener('click', closeReceiptModal);
+      document.getElementById('close-receipt-modal-2').addEventListener('click', closeReceiptModal);
+      document.getElementById('modal-print-btn').addEventListener('click', () => {
+        if (state.currentReceiptHtml) printHtmlContent(state.currentReceiptHtml);
+      });
+      document.getElementById('receipt-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'receipt-modal') closeReceiptModal();
+      });
+
+      document.getElementById('pwa-help-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'pwa-help-modal') closePwaHelpModal();
+      });
+
+      document.querySelectorAll('.cfg-subtab').forEach((btn) => {
+        btn.addEventListener('click', () => switchConfigSubtab(btn.dataset.cfg));
+      });
+
+      document.getElementById('cfg-cover-overlay').addEventListener('input', (e) => {
+        document.getElementById('cfg-cover-overlay-val').textContent = `${e.target.value}%`;
+      });
+
+      document.getElementById('cfg-logo-file').addEventListener('change', (e) => {
+        readImageFileAsDataUrl(e.target, (dataUrl) => {
+          state.config.logoSrc = dataUrl;
+          document.getElementById('cfg-logo-url').value = '';
+          saveState();
+          applyBrandingAndConfig();
+          showToast('Logo carregada e salva!', 'success');
+        });
+      });
+
+      document.getElementById('cfg-cover-file').addEventListener('change', (e) => {
+        readImageFileAsDataUrl(e.target, (dataUrl) => {
+          state.config.coverSrc = dataUrl;
+          document.getElementById('cfg-cover-url').value = '';
+          saveState();
+          applyBrandingAndConfig();
+          showToast('Imagem de capa carregada e salva!', 'success');
+        });
+      });
+
+      document.getElementById('cfg-clear-logo-btn').addEventListener('click', () => {
+        state.config.logoSrc = '';
+        document.getElementById('cfg-logo-url').value = '';
+        document.getElementById('cfg-logo-file').value = '';
+        saveState();
+        detectProjectLogoFile();
+        applyBrandingAndConfig();
+        showToast('Voltou a usar o arquivo logo da pasta do projeto.', 'info');
+      });
+
+      document.getElementById('cfg-clear-cover-btn').addEventListener('click', () => {
+        state.config.coverSrc = '';
+        document.getElementById('cfg-cover-url').value = '';
+        document.getElementById('cfg-cover-file').value = '';
+        saveState();
+        applyBrandingAndConfig();
+        showToast('Capa padrão restaurada.', 'info');
+      });
+
+      document.getElementById('save-identidade-btn').addEventListener('click', saveIdentidadeConfig);
+
+      document.getElementById('cfg-accent-primary').addEventListener('input', (e) => {
+        document.getElementById('cfg-accent-primary-hex').textContent = e.target.value;
+      });
+      document.getElementById('cfg-accent-secondary').addEventListener('input', (e) => {
+        document.getElementById('cfg-accent-secondary-hex').textContent = e.target.value;
+      });
+      document.getElementById('reset-aparencia-btn').addEventListener('click', () => {
+        document.getElementById('cfg-accent-primary').value = '#00FF9C';
+        document.getElementById('cfg-accent-primary-hex').textContent = '#00FF9C';
+        document.getElementById('cfg-accent-secondary').value = '#00d4ff';
+        document.getElementById('cfg-accent-secondary-hex').textContent = '#00d4ff';
+        saveAparenciaConfig();
+      });
+      document.getElementById('save-aparencia-btn').addEventListener('click', saveAparenciaConfig);
+      document.getElementById('save-recibos-btn').addEventListener('click', saveRecibosConfig);
+      document.getElementById('cfg-add-category-btn').addEventListener('click', addCategory);
+      document.getElementById('bulk-apply-btn').addEventListener('click', applyBulkPriceAdjustment);
+      document.getElementById('save-licenca-btn').addEventListener('click', saveLicencaConfig);
+      document.getElementById('cfg-import-json-input').addEventListener('change', handleImportFullBackup);
+      document.getElementById('cfg-clear-history-btn').addEventListener('click', clearOnlyHistory);
+      document.getElementById('cfg-factory-reset-btn').addEventListener('click', factoryResetAll);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'F2' && state.config.shortcutsEnabled) {
+          e.preventDefault();
+          switchTab('compra');
+        } else if (e.key === 'F4' && state.config.shortcutsEnabled) {
+          e.preventDefault();
+          switchTab('venda');
+        } else if (e.key === 'Escape') {
+          closeReceiptModal();
+          closeCashModal();
+          closePwaHelpModal();
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      bindEvents();
+      populateMaterialSelect('compra-material', 'precoCompra');
+      populateMaterialSelect('venda-material', 'precoVenda');
+      updateCompraPreview();
+      updateVendaPreview();
+      renderAll();
+      detectProjectLogoFile();
+      registerSafeServiceWorker();
+      hydrateConfigInputs();
+      switchTab('inicio');
+    });
+  </script>
+</body>
+</html>
