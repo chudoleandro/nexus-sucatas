@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SucataFlow" />
-  <meta name="description" content="SucataFlow — Caixa operacional em tempo real, sangria, compra e venda por kg, estoque e recibos para celular e pátio." />
+  <meta name="description" content="SucataFlow — Caixa operacional em tempo real, sangria, compra e venda por kg, estoque e cupom térmico para celular e pátio." />
 
   <!-- Ícone Apple padrão apontando para o arquivo logo na pasta do projeto -->
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="./logo.png" />
@@ -67,7 +67,6 @@
       font-feature-settings: "tnum" 1, "lnum" 1;
     }
 
-    /* Barra de rolagem sutil */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -196,6 +195,203 @@
       border-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
     }
 
+    /* ==================== MODELO DE CUPOM TÉRMICO ==================== */
+    .coupon-sheet {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #111111;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11px;
+      line-height: 1.25;
+      padding: 10px 10px 12px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 2px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .coupon-company-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid #222222;
+    }
+
+    .coupon-recycle-icon {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: #111111;
+    }
+
+    .coupon-company-lines {
+      flex: 1;
+      font-size: 10px;
+      line-height: 1.25;
+      color: #111111;
+      word-break: break-word;
+    }
+
+    .coupon-company-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 1px;
+      letter-spacing: 0.2px;
+    }
+
+    .coupon-blessing {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 5px 4px;
+      border-bottom: 1.5px solid #222222;
+      letter-spacing: 0.3px;
+    }
+
+    .coupon-pedido {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 4px;
+      border-bottom: 1.5px solid #222222;
+    }
+
+    .coupon-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 2px;
+      border-bottom: 1.5px solid #222222;
+    }
+
+    .coupon-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 2px;
+      font-size: 10px;
+    }
+
+    .coupon-table th {
+      text-align: left;
+      font-weight: 800;
+      padding: 4px 3px;
+      border-bottom: 1.5px solid #222222;
+      color: #111111;
+    }
+
+    .coupon-table th.num,
+    .coupon-table td.num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .coupon-table td {
+      padding: 3.5px 3px;
+      border-bottom: 1px solid #9ca3af;
+      vertical-align: top;
+      color: #111111;
+      font-weight: 600;
+    }
+
+    .coupon-summary {
+      margin-top: 6px;
+      text-align: right;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid #222222;
+    }
+
+    .coupon-total-peso {
+      font-size: 11px;
+      font-weight: 700;
+      font-style: italic;
+      margin-bottom: 2px;
+    }
+
+    .coupon-total-valor {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .coupon-abater {
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .coupon-parties {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 2px 6px 2px;
+    }
+
+    .coupon-op-col {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .coupon-client-col {
+      text-align: right;
+      font-size: 10px;
+      line-height: 1.28;
+      max-width: 68%;
+      margin-left: auto;
+    }
+
+    .coupon-client-name {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 1px;
+    }
+
+    .coupon-emit-date {
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 6px 0 8px 0;
+    }
+
+    .coupon-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .coupon-footer-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 2px solid #111111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .coupon-footer-text {
+      font-size: 10px;
+      line-height: 1.22;
+      text-align: left;
+    }
+
     @media print {
       body {
         background: #ffffff !important;
@@ -212,6 +408,14 @@
         color: #000000 !important;
         padding: 0 !important;
         margin: 0 !important;
+      }
+      .coupon-sheet {
+        max-width: 80mm !important;
+        width: 80mm !important;
+        margin: 0 auto !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 2mm !important;
       }
     }
 
@@ -319,12 +523,12 @@
                 Sucata<span class="text-[#00FF9C]">Flow</span>
               </h1>
               <p id="hero-company-slogan" class="mt-1 text-xs sm:text-sm text-slate-200/90 max-w-2xl">
-                Gestão de pesagem, compra e venda por kg, estoque em tempo real, caixa operacional com sangria e recibos rápidos.
+                Gestão de pesagem, compra e venda por kg, estoque em tempo real, caixa operacional com sangria e cupom térmico.
               </p>
               <div class="mt-2 flex flex-wrap items-center justify-center sm:justify-start gap-x-3.5 gap-y-1 text-xs text-slate-300/85">
                 <span id="hero-phone">📞 (19) 99999-0000</span>
                 <span id="hero-cnpj">🏢 CNPJ: 00.000.000/0001-00</span>
-                <span id="hero-address">📍 Pátio Industrial — Limeira/SP</span>
+                <span id="hero-address">📍 Via Luiz Varga, Nº 3303 — Gleba Beatriz, Limeira, SP</span>
               </div>
             </div>
           </div>
@@ -332,7 +536,7 @@
           <div class="grid grid-cols-3 gap-2 sm:gap-3 w-full lg:w-auto shrink-0 tabular-nums-strict">
             <div class="p-2.5 sm:p-3 rounded-2xl bg-[#0D1117]/85 backdrop-blur border border-white/10 min-w-0">
               <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold block truncate">Estoque</span>
-              <div id="hero-kpi-kg" class="text-xs sm:text-base font-black text-white mt-0.5 truncate">0,00 kg</div>
+              <div id="hero-kpi-kg" class="text-xs sm:text-base font-black text-white mt-0.5 truncate">0,000 kg</div>
             </div>
             <div class="p-2.5 sm:p-3 rounded-2xl bg-[#0D1117]/85 backdrop-blur border border-[#00FF9C]/25 min-w-0">
               <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold block truncate">Saldo Caixa</span>
@@ -375,6 +579,11 @@
           <span data-shortcut-hint="F4" class="hidden sm:inline text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#00d4ff]/15 text-[#00d4ff] border border-[#00d4ff]/30">F4</span>
         </button>
 
+        <button data-tab="clientes" type="button" class="top-tab-btn shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 text-slate-300 hover:text-white hover:bg-white/5 transition">
+          <span>👥</span>
+          <span>Clientes</span>
+        </button>
+
         <button data-tab="materiais" type="button" class="top-tab-btn shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 text-slate-300 hover:text-white hover:bg-white/5 transition">
           <span>🏷️</span>
           <span>Materiais</span>
@@ -394,7 +603,7 @@
 
     <!-- 3. ÁREA DE CONTEÚDO PRINCIPAL -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-6">
-      <!-- Card de instalação PWA para celular (Android / iPhone / Navegador) -->
+      <!-- Card de instalação PWA para celular -->
       <div id="pwa-mobile-guide-card" class="mb-5 p-4 rounded-2xl bg-[#0D1117] border border-[#00FF9C]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 no-print">
         <div class="flex items-start sm:items-center gap-3">
           <img
@@ -445,7 +654,6 @@
 
       <!-- ==================== ABA 0: INÍCIO ==================== -->
       <section id="tab-inicio" class="tab-content space-y-5 sm:space-y-6 tabular-nums-strict">
-        <!-- Painel de Caixa em Tempo Real na Aba Início -->
         <div class="surface-card p-4 sm:p-6 accent-border-primary">
           <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 sm:gap-5">
             <div class="space-y-1">
@@ -499,7 +707,7 @@
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-[#00d4ff]">Central Operacional</span>
             <h2 class="text-lg sm:text-2xl font-black text-white mt-0.5">Acesso Rápido às Operações do Pátio</h2>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1">Registre entradas e saídas de sucata com reflexo imediato no caixa e no estoque.</p>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Registre entradas e saídas de sucata com reflexo imediato no caixa, no estoque e no cupom.</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 no-print">
             <button type="button" onclick="switchTab('compra')" class="btn-accent-primary px-4 sm:px-5 py-3 rounded-xl text-xs sm:text-sm w-full">
@@ -508,17 +716,23 @@
             <button type="button" onclick="switchTab('venda')" class="btn-accent-secondary px-4 sm:px-5 py-3 rounded-xl text-xs sm:text-sm w-full">
               📤 Nova Venda (Saída)
             </button>
-            <button type="button" onclick="switchTab('configuracao')" class="min-h-[44px] px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition w-full">
-              ⚙️ Configurar Sistema
+            <button type="button" onclick="switchTab('clientes')" class="min-h-[44px] px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition w-full">
+              👥 Cadastro de Clientes
             </button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
           <button type="button" onclick="switchTab('dashboard')" class="surface-card p-4 sm:p-5 text-left hover:border-[#00FF9C]/40 transition group">
             <div class="text-2xl mb-2">📊</div>
             <div class="text-base font-extrabold text-white group-hover:text-[#00FF9C] transition">Dashboard & Estoque</div>
             <p class="text-xs text-slate-400 mt-1">Veja saldo em kg, valor estimado de venda, compras, vendas e caixa.</p>
+          </button>
+
+          <button type="button" onclick="switchTab('clientes')" class="surface-card p-4 sm:p-5 text-left hover:border-[#00FF9C]/40 transition group">
+            <div class="text-2xl mb-2">👥</div>
+            <div class="text-base font-extrabold text-white group-hover:text-[#00FF9C] transition">Clientes & Fornecedores</div>
+            <p class="text-xs text-slate-400 mt-1">Cadastre nome, telefone, CPF/CNPJ e endereço para puxar na compra e no cupom.</p>
           </button>
 
           <button type="button" onclick="switchTab('materiais')" class="surface-card p-4 sm:p-5 text-left hover:border-[#00d4ff]/40 transition group">
@@ -530,13 +744,13 @@
           <button type="button" onclick="switchTab('historico')" class="surface-card p-4 sm:p-5 text-left hover:border-[#00FF9C]/40 transition group">
             <div class="text-2xl mb-2">💰</div>
             <div class="text-base font-extrabold text-white group-hover:text-[#00FF9C] transition">Caixa, Sangria & CSV</div>
-            <p class="text-xs text-slate-400 mt-1">Coloque dinheiro, faça sangria, imprima recibos e exporte CSV ou JSON.</p>
+            <p class="text-xs text-slate-400 mt-1">Coloque dinheiro, faça sangria, imprima cupons e exporte CSV ou JSON.</p>
           </button>
 
           <button type="button" onclick="switchTab('configuracao')" class="surface-card p-4 sm:p-5 text-left hover:border-[#00d4ff]/40 transition group">
             <div class="text-2xl mb-2">⚙️</div>
             <div class="text-base font-extrabold text-white group-hover:text-[#00d4ff] transition">5 Submenus de Ajuste</div>
-            <p class="text-xs text-slate-400 mt-1">Personalize capa, logo, cores, balança, recibos, categorias e licença.</p>
+            <p class="text-xs text-slate-400 mt-1">Personalize capa, logo, cores, balança, cupons, categorias e licença.</p>
           </button>
         </div>
       </section>
@@ -549,7 +763,7 @@
               <span>Saldo em Estoque</span>
               <span class="text-[#00FF9C] text-base">⚖️</span>
             </div>
-            <div id="kpi-estoque-kg" class="text-2xl font-black text-white mt-2">0,00 kg</div>
+            <div id="kpi-estoque-kg" class="text-2xl font-black text-white mt-2">0,000 kg</div>
             <p class="text-xs text-slate-400 mt-1">Peso total no pátio</p>
           </div>
 
@@ -633,7 +847,7 @@
                   <span class="w-2.5 h-2.5 rounded-full bg-[#00FF9C]"></span>
                   Registrar Compra de Sucata
                 </h3>
-                <p class="text-xs text-slate-400">Atualiza estoque, debita o caixa automaticamente e gera recibo.</p>
+                <p class="text-xs text-slate-400">Atualiza estoque, debita o caixa automaticamente e gera cupom.</p>
               </div>
               <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#00FF9C]/10 text-[#00FF9C] border border-[#00FF9C]/25">
                 ENTRADA • -CAIXA
@@ -647,13 +861,29 @@
               </div>
 
               <div>
-                <label for="compra-fornecedor" class="block text-xs font-semibold text-slate-300 mb-1.5">Fornecedor / Cliente</label>
-                <input
-                  id="compra-fornecedor"
-                  type="text"
-                  placeholder="Ex.: João da Carroça ou Avulso"
-                  class="input-dark w-full px-3.5 py-2.5 text-sm"
-                />
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <label for="compra-fornecedor" class="block text-xs font-semibold text-slate-300">Fornecedor / Cliente <span class="text-slate-500 font-normal">(opcional)</span></label>
+                  <button type="button" onclick="switchTab('clientes')" class="text-[11px] font-semibold text-[#00FF9C] hover:underline">+ Clientes</button>
+                </div>
+
+                <div class="space-y-2">
+                  <select
+                    id="compra-cliente-select"
+                    class="input-dark w-full px-3 py-2 text-xs text-slate-200"
+                    title="Puxar cliente cadastrado (opcional)"
+                  >
+                    <option value="">Puxar cliente cadastrado (opcional)...</option>
+                  </select>
+
+                  <input
+                    id="compra-fornecedor"
+                    type="text"
+                    placeholder="Ex.: STEFANIE DA SILVA COUTO ou Avulso"
+                    class="input-dark w-full px-3.5 py-2.5 text-sm"
+                  />
+
+                  <div id="compra-cliente-detalhes" class="hidden p-2.5 rounded-xl bg-[#08090A] border border-[#00FF9C]/25 text-[11px] text-slate-300 space-y-0.5"></div>
+                </div>
               </div>
             </div>
 
@@ -662,11 +892,10 @@
                 <label for="compra-peso" class="block text-xs font-semibold text-slate-300 mb-1.5">Peso (kg) *</label>
                 <input
                   id="compra-peso"
-                  type="number"
+                  type="text"
                   inputmode="decimal"
-                  step="0.01"
-                  min="0.001"
-                  placeholder="0,00"
+                  autocomplete="off"
+                  placeholder="0,000"
                   required
                   class="input-dark w-full px-3.5 py-2.5 text-sm font-bold text-[#00FF9C]"
                 />
@@ -677,7 +906,7 @@
               </div>
 
               <div>
-                <label for="compra-preco" class="block text-xs font-semibold text-slate-300 mb-1.5">Preço por kg (R$) *</label>
+                <label for="compra-preco" class="block text-xs font-semibold text-slate-300 mb-1.5">Vr. KG (R$) *</label>
                 <input
                   id="compra-preco"
                   type="number"
@@ -719,8 +948,8 @@
                 </div>
               </div>
               <div class="text-xs text-slate-400 sm:text-right">
-                <div>Saldo atual: <strong id="compra-saldo-atual" class="text-white">0,00 kg</strong></div>
-                <div>Após compra: <strong id="compra-saldo-apos" class="text-[#00FF9C]">0,00 kg</strong></div>
+                <div>Saldo atual: <strong id="compra-saldo-atual" class="text-white">0,000 kg</strong></div>
+                <div>Após compra: <strong id="compra-saldo-apos" class="text-[#00FF9C]">0,000 kg</strong></div>
               </div>
             </div>
 
@@ -741,11 +970,11 @@
           <div class="lg:col-span-5 surface-card p-4 sm:p-6 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
-                <h3 class="text-base font-bold text-white">Comprovante da Última Compra</h3>
+                <h3 class="text-base font-bold text-white">Cupom da Última Compra</h3>
                 <span class="text-xs text-slate-400">Pronto p/ imprimir</span>
               </div>
-              <div id="compra-last-receipt" class="p-4 rounded-xl bg-[#08090A] border border-white/10 text-sm text-slate-300 space-y-2 overflow-x-auto">
-                <p class="text-slate-500 text-xs">Nenhuma compra registrada nesta sessão ainda. Ao confirmar uma compra, o recibo aparecerá aqui.</p>
+              <div id="compra-last-receipt" class="p-3 rounded-xl bg-[#181c22] border border-white/10 overflow-x-auto">
+                <p class="text-slate-400 text-xs">Nenhuma compra registrada nesta sessão ainda. Ao confirmar uma compra, o cupom aparecerá aqui.</p>
               </div>
             </div>
 
@@ -755,7 +984,7 @@
               disabled
               class="min-h-[44px] mt-4 w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-white/10 text-white border border-white/15 hover:border-[#00FF9C]/40 disabled:opacity-40 disabled:cursor-not-allowed transition"
             >
-              🖨️ Imprimir Comprovante de Compra
+              🖨️ Imprimir Cupom de Compra
             </button>
           </div>
         </div>
@@ -800,11 +1029,10 @@
                 <label for="venda-peso" class="block text-xs font-semibold text-slate-300 mb-1.5">Peso (kg) *</label>
                 <input
                   id="venda-peso"
-                  type="number"
+                  type="text"
                   inputmode="decimal"
-                  step="0.01"
-                  min="0.001"
-                  placeholder="0,00"
+                  autocomplete="off"
+                  placeholder="0,000"
                   required
                   class="input-dark input-dark-secondary w-full px-3.5 py-2.5 text-sm font-bold text-[#00d4ff]"
                 />
@@ -815,7 +1043,7 @@
               </div>
 
               <div>
-                <label for="venda-preco" class="block text-xs font-semibold text-slate-300 mb-1.5">Preço Venda / kg (R$) *</label>
+                <label for="venda-preco" class="block text-xs font-semibold text-slate-300 mb-1.5">Vr. KG Venda (R$) *</label>
                 <input
                   id="venda-preco"
                   type="number"
@@ -843,7 +1071,7 @@
                 <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Total da Venda (+ Caixa)</span>
                 <div id="venda-total-preview" class="text-2xl sm:text-3xl font-black text-[#00d4ff] mt-0.5">R$ 0,00</div>
                 <div class="text-xs text-slate-400 mt-1">
-                  Disponível: <strong id="venda-disponivel" class="text-white">0,00 kg</strong> • Caixa após: <strong id="venda-caixa-apos" class="text-[#00FF9C]">R$ 0,00</strong>
+                  Disponível: <strong id="venda-disponivel" class="text-white">0,000 kg</strong> • Caixa após: <strong id="venda-caixa-apos" class="text-[#00FF9C]">R$ 0,00</strong>
                 </div>
               </div>
               <div class="sm:text-right flex flex-col justify-between">
@@ -874,11 +1102,11 @@
           <div class="lg:col-span-5 surface-card p-4 sm:p-6 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
-                <h3 class="text-base font-bold text-white">Comprovante da Última Venda</h3>
+                <h3 class="text-base font-bold text-white">Cupom da Última Venda</h3>
                 <span class="text-xs text-slate-400">Pronto p/ imprimir</span>
               </div>
-              <div id="venda-last-receipt" class="p-4 rounded-xl bg-[#08090A] border border-white/10 text-sm text-slate-300 space-y-2 overflow-x-auto">
-                <p class="text-slate-500 text-xs">Nenhuma venda registrada nesta sessão ainda. Ao confirmar uma venda, o recibo aparecerá aqui.</p>
+              <div id="venda-last-receipt" class="p-3 rounded-xl bg-[#181c22] border border-white/10 overflow-x-auto">
+                <p class="text-slate-400 text-xs">Nenhuma venda registrada nesta sessão ainda. Ao confirmar uma venda, o cupom aparecerá aqui.</p>
               </div>
             </div>
 
@@ -888,8 +1116,108 @@
               disabled
               class="min-h-[44px] mt-4 w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-white/10 text-white border border-white/15 hover:border-[#00d4ff]/40 disabled:opacity-40 disabled:cursor-not-allowed transition"
             >
-              🖨️ Imprimir Comprovante de Venda
+              🖨️ Imprimir Cupom de Venda
             </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 3B: CADASTRO DE CLIENTES ==================== -->
+      <section id="tab-clientes" class="tab-content hidden space-y-5 sm:space-y-6 tabular-nums-strict">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+          <form id="cliente-form" class="lg:col-span-4 surface-card p-4 sm:p-6 accent-border-primary space-y-4 h-fit">
+            <div class="border-b border-white/10 pb-3">
+              <h3 id="cliente-form-title" class="text-base sm:text-lg font-bold text-white">Novo Cliente / Fornecedor</h3>
+              <p class="text-xs text-slate-400">Cadastre os dados para puxar na aba Compra e exibir no cupom.</p>
+            </div>
+
+            <input type="hidden" id="cliente-edit-id" />
+
+            <div>
+              <label for="cliente-nome" class="block text-xs font-semibold text-slate-300 mb-1.5">NOME *</label>
+              <input
+                id="cliente-nome"
+                type="text"
+                required
+                placeholder="Ex.: STEFANIE DA SILVA COUTO"
+                class="input-dark w-full px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="cliente-telefone" class="block text-xs font-semibold text-slate-300 mb-1.5">TELEFONE</label>
+              <input
+                id="cliente-telefone"
+                type="tel"
+                inputmode="tel"
+                placeholder="Ex.: (19) 99366-0797"
+                class="input-dark w-full px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="cliente-doc" class="block text-xs font-semibold text-slate-300 mb-1.5">CPF OU CNPJ</label>
+              <input
+                id="cliente-doc"
+                type="text"
+                inputmode="numeric"
+                placeholder="Ex.: 536.300.368-64"
+                class="input-dark w-full px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="cliente-endereco" class="block text-xs font-semibold text-slate-300 mb-1.5">ENDEREÇO</label>
+              <input
+                id="cliente-endereco"
+                type="text"
+                placeholder="Ex.: Rua Francisco Bertoline, 38..."
+                class="input-dark w-full px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <button type="submit" id="cliente-submit-btn" class="btn-accent-primary px-4 py-2.5 rounded-xl text-sm flex-1">
+                + Salvar Cliente
+              </button>
+              <button
+                type="button"
+                id="cliente-cancel-btn"
+                class="hidden min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10"
+              >
+                Cancelar
+              </button>
+            </div>
+          </form>
+
+          <div class="lg:col-span-8 surface-card overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-white">Clientes & Fornecedores Cadastrados</h3>
+                <p class="text-xs text-slate-400">Disponíveis para puxar na coluna Fornecedor / Cliente da aba Compra.</p>
+              </div>
+              <input
+                id="clientes-search"
+                type="text"
+                placeholder="Buscar nome, telefone, CPF/CNPJ ou endereço..."
+                class="input-dark px-3.5 py-2 text-sm w-full sm:w-64"
+              />
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[680px]">
+                <thead>
+                  <tr class="border-b border-white/10 bg-white/[0.02] text-[11px] uppercase tracking-wider text-slate-400">
+                    <th class="py-3.5 px-4">Nome</th>
+                    <th class="py-3.5 px-4">Telefone</th>
+                    <th class="py-3.5 px-4">CPF ou CNPJ</th>
+                    <th class="py-3.5 px-4">Endereço</th>
+                    <th class="py-3.5 px-4 text-center">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="clientes-tbody" class="divide-y divide-white/5 text-sm"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -911,7 +1239,7 @@
                 id="material-nome"
                 type="text"
                 required
-                placeholder="Ex.: Alumínio Perfil, Cobre Mel..."
+                placeholder="Ex.: LATA SOLTA, COBRE MEL..."
                 class="input-dark w-full px-3.5 py-2.5 text-sm"
               />
             </div>
@@ -957,10 +1285,10 @@
                 id="material-saldo"
                 type="number"
                 inputmode="decimal"
-                step="0.01"
+                step="0.001"
                 min="0"
                 required
-                placeholder="0,00"
+                placeholder="0,000"
                 class="input-dark w-full px-3.5 py-2.5 text-sm"
               />
             </div>
@@ -1014,7 +1342,6 @@
 
       <!-- ==================== ABA 5: HISTÓRICO, CAIXA & SANGRIA ==================== -->
       <section id="tab-historico" class="tab-content hidden space-y-5 sm:space-y-6 tabular-nums-strict">
-        <!-- Resumo do Caixa Geral -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
           <div class="surface-card p-4 accent-border-primary">
             <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Saldo Atual em Caixa</span>
@@ -1047,9 +1374,7 @@
           </div>
         </div>
 
-        <!-- Painéis Diretos para Colocar Dinheiro (Aporte) e Fazer Sangria -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 no-print">
-          <!-- Colocar Dinheiro no Sistema -->
           <form id="aporte-form" class="surface-card p-4 sm:p-5 accent-border-primary space-y-3.5">
             <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
               <div>
@@ -1082,14 +1407,13 @@
             </button>
           </form>
 
-          <!-- Fazer Sangria de Caixa -->
           <form id="sangria-form" class="surface-card p-4 sm:p-5 border border-rose-500/35 space-y-3.5">
             <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
               <div>
                 <h3 class="text-base font-bold text-white flex items-center gap-2">
                   <span>🩸</span> Fazer Sangria de Caixa (Retirada)
                 </h3>
-                <p class="text-xs text-slate-400">Retira dinheiro do caixa para o dono, banco ou despesas com recibo.</p>
+                <p class="text-xs text-slate-400">Retira dinheiro do caixa para o dono, banco ou despesas com cupom.</p>
               </div>
               <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">- CAIXA</span>
             </div>
@@ -1111,12 +1435,11 @@
             </div>
 
             <button type="submit" class="btn-sangria w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm">
-              ✓ Confirmar Sangria e Gerar Recibo
+              ✓ Confirmar Sangria e Gerar Cupom
             </button>
           </form>
         </div>
 
-        <!-- Filtros, Exportação e Tabela Unificada de Movimentações -->
         <div class="surface-card p-4 sm:p-5 space-y-4">
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -1177,10 +1500,10 @@
                   <th class="py-3.5 px-3">Descrição / Material</th>
                   <th class="py-3.5 px-3">Pessoa / Motivo</th>
                   <th class="py-3.5 px-3 text-right">Peso</th>
-                  <th class="py-3.5 px-3 text-right">R$/kg</th>
+                  <th class="py-3.5 px-3 text-right">Vr. KG</th>
                   <th class="py-3.5 px-3 text-right">Impacto Caixa</th>
                   <th class="py-3.5 px-3">Pgto</th>
-                  <th class="py-3.5 px-3 text-center">Recibo</th>
+                  <th class="py-3.5 px-3 text-center">Cupom</th>
                 </tr>
               </thead>
               <tbody id="historico-tbody" class="divide-y divide-white/5 text-sm"></tbody>
@@ -1199,7 +1522,7 @@
             2. Aparência & Balança
           </button>
           <button data-cfg="recibos" type="button" class="cfg-subtab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 text-slate-300 hover:text-white transition">
-            3. Recibos & Caixa
+            3. Cupom & Caixa
           </button>
           <button data-cfg="categorias" type="button" class="cfg-subtab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 text-slate-300 hover:text-white transition">
             4. Categorias & Reajuste
@@ -1301,7 +1624,7 @@
               <label for="cfg-weight-decimals" class="block text-xs font-semibold text-slate-300">Casas Decimais do Peso (kg)</label>
               <select id="cfg-weight-decimals" class="input-dark w-full px-3 py-2 text-sm">
                 <option value="2">2 casas (ex.: 12,50 kg)</option>
-                <option value="3">3 casas (ex.: 12,500 kg)</option>
+                <option value="3">3 casas (ex.: 38,500 kg)</option>
               </select>
             </div>
 
@@ -1344,20 +1667,35 @@
           </div>
         </div>
 
-        <!-- SUBMENU 3: RECIBOS & CAIXA -->
+        <!-- SUBMENU 3: CUPOM & CAIXA -->
         <div id="cfg-panel-recibos" class="cfg-panel hidden surface-card p-4 sm:p-6 space-y-5">
           <div class="border-b border-white/10 pb-3">
-            <h3 class="text-base sm:text-lg font-bold text-white">Recibos, Formas de Pagamento & Regras de Estoque/Caixa</h3>
-            <p class="text-xs text-slate-400">Configure cabeçalho/rodapé do recibo, pagamentos e validação de saldo.</p>
+            <h3 class="text-base sm:text-lg font-bold text-white">Cupom Térmico, Formas de Pagamento & Regras de Estoque/Caixa</h3>
+            <p class="text-xs text-slate-400">Configure dados do cupom (E-Mail, Pix, Usuário/Operador, mensagem, slogan) e regras de caixa.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label for="cfg-receipt-email" class="block text-xs font-semibold text-slate-300 mb-1.5">E-Mail no Cupom</label>
+              <input id="cfg-receipt-email" type="email" class="input-dark w-full px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="cfg-receipt-pix" class="block text-xs font-semibold text-slate-300 mb-1.5">Chave Pix no Cupom</label>
+              <input id="cfg-receipt-pix" type="text" class="input-dark w-full px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="cfg-receipt-operator" class="block text-xs font-semibold text-slate-300 mb-1.5">Usuário / Operador</label>
+              <input id="cfg-receipt-operator" type="text" class="input-dark w-full px-3.5 py-2.5 text-sm" />
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label for="cfg-receipt-header" class="block text-xs font-semibold text-slate-300 mb-1.5">Cabeçalho do Recibo</label>
+              <label for="cfg-receipt-header" class="block text-xs font-semibold text-slate-300 mb-1.5">Faixa / Mensagem Central do Cupom</label>
               <input id="cfg-receipt-header" type="text" class="input-dark w-full px-3.5 py-2.5 text-sm" />
             </div>
             <div>
-              <label for="cfg-receipt-footer" class="block text-xs font-semibold text-slate-300 mb-1.5">Rodapé do Recibo</label>
+              <label for="cfg-receipt-footer" class="block text-xs font-semibold text-slate-300 mb-1.5">Slogan / Rodapé do Cupom</label>
               <input id="cfg-receipt-footer" type="text" class="input-dark w-full px-3.5 py-2.5 text-sm" />
             </div>
           </div>
@@ -1365,11 +1703,11 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="p-4 rounded-2xl bg-[#08090A] border border-white/10 space-y-3">
               <label class="flex items-center justify-between gap-3 cursor-pointer">
-                <span class="text-xs sm:text-sm font-semibold text-slate-200">Exibir observações no recibo</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-200">Exibir linha "Abater R$" no cupom</span>
                 <input id="cfg-receipt-show-obs" type="checkbox" class="w-5 h-5 accent-[#00FF9C] shrink-0" />
               </label>
               <label class="flex items-center justify-between gap-3 cursor-pointer">
-                <span class="text-xs sm:text-sm font-semibold text-slate-200">Exibir saldo atualizado no recibo</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-200">Exibir endereço, telefone e CPF/CNPJ do cliente</span>
                 <input id="cfg-receipt-show-balance" type="checkbox" class="w-5 h-5 accent-[#00FF9C] shrink-0" />
               </label>
             </div>
@@ -1390,7 +1728,7 @@
 
           <div class="flex justify-end">
             <button id="save-recibos-btn" type="button" class="btn-accent-primary px-6 py-2.5 rounded-xl text-sm w-full sm:w-auto">
-              ✓ Salvar Regras de Recibos & Caixa
+              ✓ Salvar Regras de Cupom & Caixa
             </button>
           </div>
         </div>
@@ -1448,7 +1786,6 @@
             <p class="text-xs text-slate-400">Exportação/importação JSON, arquivos PWA com <code class="text-[#00FF9C]">logo.png</code>, limpeza e licença.</p>
           </div>
 
-          <!-- Bloco PWA / Instalação no Celular -->
           <div class="p-4 rounded-2xl bg-[#08090A] border border-[#00FF9C]/25 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -1523,7 +1860,7 @@
             </div>
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 text-xs text-slate-400">
-              <span>Versão: <strong class="text-slate-200">SucataFlow PWA Mobile v3.1</strong> • Armazenamento: <strong class="text-slate-200">localStorage</strong></span>
+              <span>Versão: <strong class="text-slate-200">SucataFlow PWA Cupom v3.3</strong> • Armazenamento: <strong class="text-slate-200">localStorage</strong></span>
               <button id="save-licenca-btn" type="button" class="btn-accent-primary px-5 py-2.5 rounded-xl text-xs font-extrabold">
                 ✓ Salvar Dados de Licença
               </button>
@@ -1534,7 +1871,7 @@
     </main>
   </div>
 
-  <!-- Modal Rápido de Aporte / Sangria (acessível de qualquer aba) -->
+  <!-- Modal Rápido de Aporte / Sangria -->
   <div id="cash-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 no-print tabular-nums-strict">
     <form id="cash-modal-form" class="surface-card max-w-md w-full p-5 sm:p-6 border border-white/15 space-y-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
@@ -1578,17 +1915,17 @@
     </form>
   </div>
 
-  <!-- Modal de Visualização / Impressão de Comprovante -->
+  <!-- Modal de Visualização / Impressão do Cupom -->
   <div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 no-print">
-    <div class="surface-card max-w-md w-full p-5 sm:p-6 border border-white/15 space-y-4">
+    <div class="surface-card max-w-md w-full p-5 sm:p-6 border border-white/15 space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 id="receipt-modal-title" class="text-base font-bold text-white">Comprovante de Operação</h3>
+        <h3 id="receipt-modal-title" class="text-base font-bold text-white">Cupom Térmico</h3>
         <button id="close-receipt-modal" type="button" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-lg">✕</button>
       </div>
-      <div id="receipt-modal-body" class="p-4 rounded-xl bg-[#08090A] border border-white/10 text-sm text-slate-200 space-y-2 overflow-x-auto"></div>
+      <div id="receipt-modal-body" class="p-3 rounded-xl bg-[#181c22] border border-white/10 overflow-x-auto"></div>
       <div class="flex items-center justify-end gap-2 pt-2">
         <button id="modal-print-btn" type="button" class="btn-accent-primary px-4 py-2.5 rounded-xl text-xs font-bold flex-1 sm:flex-initial">
-          🖨️ Imprimir Agora
+          🖨️ Imprimir Cupom
         </button>
         <button id="close-receipt-modal-2" type="button" class="min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-slate-200">
           Fechar
@@ -1597,7 +1934,7 @@
     </div>
   </div>
 
-  <!-- Modal de Instruções de Instalação PWA (iOS / Android / Navegador) -->
+  <!-- Modal de Instruções PWA -->
   <div id="pwa-help-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 no-print">
     <div class="surface-card max-w-md w-full p-5 sm:p-6 border border-[#00FF9C]/30 space-y-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
@@ -1620,9 +1957,6 @@
           <span>1. Toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima).</span><br />
           <span>2. Role e toque em <strong>Adicionar à Tela de Início</strong>.</span>
         </div>
-        <p class="text-xs text-slate-400">
-          Dica: para instalação automática sem bloqueios do navegador, abra esta página via <strong class="text-slate-200">HTTPS</strong> ou <strong class="text-slate-200">localhost</strong> com o arquivo <code class="text-[#00FF9C]">logo.png</code> na mesma pasta.
-        </p>
       </div>
 
       <div class="flex justify-end pt-1">
@@ -1634,14 +1968,10 @@
   </div>
 
   <script>
-    /**
-     * SucataFlow PWA Mobile — Caixa Operacional, Sangria, Compra/Venda & Estoque
-     * Utiliza o arquivo 'logo' da pasta do projeto (./logo.png com fallback para
-     * ./logo.jpg, ./logo.webp, ./logo.svg e logo padrão caso nenhum exista).
-     */
     const STORAGE_KEYS = {
       MATERIAIS: 'sucataflow_caixa_materiais_v1',
       MOVIMENTACOES: 'sucataflow_caixa_movimentacoes_v1',
+      CLIENTES: 'sucataflow_caixa_clientes_v1',
       CONFIG: 'sucataflow_caixa_config_v1',
       PWA_GUIDE_DISMISSED: 'sucataflow_pwa_guide_dismissed_v1'
     };
@@ -1660,11 +1990,14 @@
     ];
 
     const DEFAULT_CONFIG = {
-      companyName: 'SucataFlow',
-      slogan: 'Gestão de pesagem, compra e venda por kg, estoque em tempo real, caixa operacional com sangria e recibos rápidos.',
+      companyName: 'SUCATAFLOW RECICLAGEM',
+      slogan: 'Gestão de pesagem, compra e venda por kg, estoque em tempo real, caixa operacional com sangria e cupom térmico.',
       phone: '(19) 99999-0000',
       cnpj: '00.000.000/0001-00',
-      address: 'Pátio Industrial — Limeira/SP',
+      address: 'Via Luiz Varga, Nº 3303 — Gleba Beatriz, Limeira, SP',
+      receiptEmail: 'contato@sucataflow.com.br',
+      receiptPix: '00.000.000/0001-00',
+      receiptOperator: 'OPERADOR',
       logoSrc: '',
       resolvedProjectLogo: './logo.png',
       coverSrc: '',
@@ -1672,12 +2005,12 @@
       compactHero: false,
       accentPrimary: '#00FF9C',
       accentSecondary: '#00d4ff',
-      weightDecimals: 2,
+      weightDecimals: 3,
       quickIncrement: 10,
       shortcutsEnabled: true,
       compactMode: false,
-      receiptHeader: 'SUCATAFLOW — FERRO-VELHO E RECICLAGEM',
-      receiptFooter: 'Documento sem valor fiscal — Controle interno de caixa e balança',
+      receiptHeader: 'DEUS TE ABENÇOE',
+      receiptFooter: 'Sua reciclagem em outro nível',
       receiptShowObs: true,
       receiptShowBalance: true,
       stockRule: 'block',
@@ -1691,16 +2024,33 @@
       }
     };
 
+    const DEFAULT_CLIENTES = [
+      {
+        id: 'cli-1',
+        nome: 'STEFANIE DA SILVA COUTO',
+        telefone: '(19) 99366-0797',
+        documento: '536.300.368-64',
+        endereco: 'Rua Francisco Bertoline, 38. Parque Residencial João Ometto, Limeira. SP'
+      },
+      {
+        id: 'cli-2',
+        nome: 'Fundição Horizonte',
+        telefone: '(19) 3441-8890',
+        documento: '12.345.678/0001-99',
+        endereco: 'Av. Industrial, 1500 - Distrito Industrial, Limeira, SP'
+      }
+    ];
+
     const DEFAULT_MATERIAIS = [
-      { id: 'mat-1', nome: 'Alumínio Latinha', categoria: 'Alumínio', precoCompra: 6.80, precoVenda: 8.60, saldoKg: 84.50, custoMedio: 6.80 },
-      { id: 'mat-2', nome: 'Alumínio Perfil', categoria: 'Alumínio', precoCompra: 11.50, precoVenda: 14.20, saldoKg: 42.00, custoMedio: 11.50 },
-      { id: 'mat-3', nome: 'Cobre Mel', categoria: 'Cobre', precoCompra: 46.00, precoVenda: 54.00, saldoKg: 19.30, custoMedio: 46.00 },
-      { id: 'mat-4', nome: 'Cobre Encapado', categoria: 'Cobre', precoCompra: 21.00, precoVenda: 26.50, saldoKg: 35.80, custoMedio: 21.00 },
-      { id: 'mat-5', nome: 'Ferro Pesado', categoria: 'Ferro', precoCompra: 0.95, precoVenda: 1.45, saldoKg: 620.00, custoMedio: 0.95 },
-      { id: 'mat-6', nome: 'Ferro Misto', categoria: 'Ferro', precoCompra: 0.70, precoVenda: 1.15, saldoKg: 310.00, custoMedio: 0.70 },
-      { id: 'mat-7', nome: 'Latão & Inox', categoria: 'Latão & Inox', precoCompra: 23.00, precoVenda: 28.50, saldoKg: 16.40, custoMedio: 23.00 },
-      { id: 'mat-8', nome: 'Bateria', categoria: 'Baterias', precoCompra: 4.50, precoVenda: 6.20, saldoKg: 54.00, custoMedio: 4.50 },
-      { id: 'mat-9', nome: 'Plástico', categoria: 'Plástico & Papel', precoCompra: 1.30, precoVenda: 2.10, saldoKg: 95.00, custoMedio: 1.30 }
+      { id: 'mat-1', nome: 'LATA SOLTA', categoria: 'Alumínio', precoCompra: 11.30, precoVenda: 13.50, saldoKg: 84.500, custoMedio: 11.30 },
+      { id: 'mat-2', nome: 'PANELA LIMPA SOLTA', categoria: 'Alumínio', precoCompra: 13.00, precoVenda: 15.80, saldoKg: 42.000, custoMedio: 13.00 },
+      { id: 'mat-3', nome: 'METAL PEÇA', categoria: 'Latão & Inox', precoCompra: 40.00, precoVenda: 46.00, saldoKg: 25.500, custoMedio: 40.00 },
+      { id: 'mat-4', nome: 'COBRE MEL', categoria: 'Cobre', precoCompra: 60.50, precoVenda: 68.00, saldoKg: 19.300, custoMedio: 60.50 },
+      { id: 'mat-5', nome: 'COBRE MISTO', categoria: 'Cobre', precoCompra: 56.50, precoVenda: 63.00, saldoKg: 35.800, custoMedio: 56.50 },
+      { id: 'mat-6', nome: 'BLOCO', categoria: 'Alumínio', precoCompra: 9.00, precoVenda: 11.20, saldoKg: 30.400, custoMedio: 9.00 },
+      { id: 'mat-7', nome: 'BLOCO FERRO', categoria: 'Ferro', precoCompra: 4.00, precoVenda: 5.50, saldoKg: 620.000, custoMedio: 4.00 },
+      { id: 'mat-8', nome: 'FERRO PESADO', categoria: 'Ferro', precoCompra: 0.95, precoVenda: 1.45, saldoKg: 450.000, custoMedio: 0.95 },
+      { id: 'mat-9', nome: 'BATERIA', categoria: 'Baterias', precoCompra: 4.50, precoVenda: 6.20, saldoKg: 54.000, custoMedio: 4.50 }
     ];
 
     function createDefaultMovimentacoes() {
@@ -1715,47 +2065,53 @@
           parceiro: 'Proprietário',
           pesoKg: 0,
           precoKg: 0,
-          total: 2000.00,
+          total: 2500.00,
           custoUnitarioBase: 0,
           lucroEstimado: 0,
-          saldoCaixaApos: 2000.00,
+          saldoCaixaApos: 2500.00,
           saldoAposKg: null,
           pagamento: 'Dinheiro',
           observacao: 'Abertura de caixa inicial do dia'
         },
         {
-          id: 'CMP-101',
+          id: '14700',
           tipo: 'compra',
-          dataIso: new Date(now - 1000 * 60 * 60 * 5).toISOString(),
+          dataIso: new Date(now - 1000 * 60 * 60 * 3).toISOString(),
           materialId: 'mat-1',
-          materialNome: 'Alumínio Latinha',
-          parceiro: 'José Catador',
-          pesoKg: 45.00,
-          precoKg: 6.80,
-          total: 306.00,
-          custoUnitarioBase: 6.80,
+          materialNome: 'LATA SOLTA',
+          parceiro: 'STEFANIE DA SILVA COUTO',
+          parceiroTelefone: '(19) 99366-0797',
+          parceiroDocumento: '536.300.368-64',
+          parceiroEndereco: 'Rua Francisco Bertoline, 38. Parque Residencial João Ometto, Limeira. SP',
+          pesoKg: 38.500,
+          precoKg: 11.30,
+          total: 435.05,
+          custoUnitarioBase: 11.30,
           lucroEstimado: 0,
-          saldoCaixaApos: 1694.00,
-          saldoAposKg: 84.50,
+          saldoCaixaApos: 2064.95,
+          saldoAposKg: 84.500,
           pagamento: 'Dinheiro',
-          observacao: 'Latas prensadas limpas'
+          observacao: 'Pesagem conferida no pátio'
         },
         {
           id: 'VND-102',
           tipo: 'venda',
-          dataIso: new Date(now - 1000 * 60 * 60 * 3).toISOString(),
-          materialId: 'mat-5',
-          materialNome: 'Ferro Pesado',
+          dataIso: new Date(now - 1000 * 60 * 60 * 2).toISOString(),
+          materialId: 'mat-8',
+          materialNome: 'FERRO PESADO',
           parceiro: 'Fundição Horizonte',
-          pesoKg: 250.00,
+          parceiroTelefone: '(19) 3441-8890',
+          parceiroDocumento: '12.345.678/0001-99',
+          parceiroEndereco: 'Av. Industrial, 1500 - Distrito Industrial, Limeira, SP',
+          pesoKg: 250.000,
           precoKg: 1.45,
           total: 362.50,
           custoUnitarioBase: 0.95,
-          lucroEstimado: (1.45 - 0.95) * 250.00,
-          saldoCaixaApos: 2056.50,
-          saldoAposKg: 620.00,
+          lucroEstimado: (1.45 - 0.95) * 250.000,
+          saldoCaixaApos: 2427.45,
+          saldoAposKg: 450.000,
           pagamento: 'Pix',
-          observacao: 'Carga fechada caminhão toco'
+          observacao: 'Carga fechada'
         },
         {
           id: 'SNG-103',
@@ -1763,13 +2119,13 @@
           dataIso: new Date(now - 1000 * 60 * 60 * 1).toISOString(),
           materialId: null,
           materialNome: 'Sangria de Caixa',
-          parceiro: 'Dono / Cofre',
+          parceiro: 'OPERADOR / Cofre',
           pesoKg: 0,
           precoKg: 0,
           total: 500.00,
           custoUnitarioBase: 0,
           lucroEstimado: 0,
-          saldoCaixaApos: 1556.50,
+          saldoCaixaApos: 1927.45,
           saldoAposKg: null,
           pagamento: 'Dinheiro',
           observacao: 'Retirada de numerário para cofre'
@@ -1780,6 +2136,7 @@
     const state = {
       materiais: [],
       movimentacoes: [],
+      clientes: [],
       config: structuredClone(DEFAULT_CONFIG),
       activeTab: 'inicio',
       activeCfgSubtab: 'identidade',
@@ -1884,18 +2241,8 @@
         theme_color: state.config.accentPrimary || '#00FF9C',
         lang: 'pt-BR',
         icons: [
-          {
-            src: logoUrl,
-            sizes: '192x192',
-            type: mime,
-            purpose: 'any'
-          },
-          {
-            src: logoUrl,
-            sizes: '512x512',
-            type: mime,
-            purpose: 'any maskable'
-          }
+          { src: logoUrl, sizes: '192x192', type: mime, purpose: 'any' },
+          { src: logoUrl, sizes: '512x512', type: mime, purpose: 'any maskable' }
         ]
       };
     }
@@ -1934,9 +2281,7 @@
           self.addEventListener('install', (event) => {
             self.skipWaiting();
             event.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => {
-                return cache.addAll(['./', './logo.png']).catch(() => {});
-              })
+              caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './logo.png']).catch(() => {}))
             );
           });
           self.addEventListener('activate', (event) => {
@@ -1948,26 +2293,17 @@
           });
           self.addEventListener('fetch', (event) => {
             if (event.request.method !== 'GET') return;
-            event.respondWith(
-              fetch(event.request).catch(() => caches.match(event.request))
-            );
+            event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
           });
         `;
         const swBlob = new Blob([swCode], { type: 'application/javascript' });
         const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl).catch((err) => {
-          console.warn('Service Worker não registrado neste ambiente:', err);
-        });
-      } catch (err) {
-        console.warn('Falha ao inicializar Service Worker:', err);
-      }
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (err) {}
     }
 
     function isStandaloneApp() {
-      return (
-        window.matchMedia('(display-mode: standalone)').matches ||
-        window.navigator.standalone === true
-      );
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     }
 
     function updatePwaUiStatus() {
@@ -2011,9 +2347,7 @@
           state.deferredInstallPrompt = null;
           updatePwaUiStatus();
           return;
-        } catch (err) {
-          console.warn('Erro ao acionar prompt de instalação:', err);
-        }
+        } catch (err) {}
       }
 
       openPwaHelpModal();
@@ -2041,8 +2375,7 @@
     }
 
     function downloadPwaManifest() {
-      const json = JSON.stringify(generateManifestObject(), null, 2);
-      downloadFile(json, 'manifest.json', 'application/manifest+json');
+      downloadFile(JSON.stringify(generateManifestObject(), null, 2), 'manifest.json', 'application/manifest+json');
       showToast('Arquivo manifest.json baixado!', 'success');
     }
 
@@ -2063,40 +2396,24 @@
 
     function downloadServiceWorkerJs() {
       const swContent = `const CACHE_NAME = 'sucataflow-pwa-v1';
-const ASSETS_TO_CACHE = [
-  './',
-  './sucataflow-pwa-mobile.html',
-  './logo.png',
-  './manifest.json'
-];
-
+const ASSETS_TO_CACHE = ['./', './sucataflow-pwa-mobile.html', './logo.png', './manifest.json'];
 self.addEventListener('install', (event) => {
   self.skipWaiting();
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE).catch(() => {}))
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE).catch(() => {})));
 });
-
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => Promise.all(
-      keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-    )).then(() => self.clients.claim())
-  );
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
-
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
-  );
+  event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
 });
 `;
       downloadFile(swContent, 'sw.js', 'application/javascript');
       showToast('Arquivo sw.js baixado!', 'success');
     }
 
-    // ==================== CÁLCULO DO CAIXA & UTILITÁRIOS ====================
+    // ==================== CÁLCULO DO CAIXA & FORMATAÇÃO ====================
     function getCashSummary(list = state.movimentacoes) {
       const aportes = list.filter((m) => m.tipo === 'aporte').reduce((s, m) => s + (Number(m.total) || 0), 0);
       const vendas = list.filter((m) => m.tipo === 'venda').reduce((s, m) => s + (Number(m.total) || 0), 0);
@@ -2114,10 +2431,14 @@ self.addEventListener('fetch', (event) => {
       return (Number(value) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
-    function formatKg(value) {
-      const dec = Number(state.config.weightDecimals) === 3 ? 3 : 2;
+    function formatWeightNumber(value) {
+      const dec = Number(state.config.weightDecimals) === 2 ? 2 : 3;
       const num = Number(value) || 0;
-      return `${num.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec })} kg`;
+      return num.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function formatKg(value) {
+      return `${formatWeightNumber(value)} kg`;
     }
 
     function formatNum(value, decimals = 2) {
@@ -2125,6 +2446,55 @@ self.addEventListener('fetch', (event) => {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals
       });
+    }
+
+    function formatShortDateTime(isoString) {
+      const d = new Date(isoString);
+      if (isNaN(d.getTime())) return '-';
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function parseDecimalInput(rawValue) {
+      if (typeof rawValue === 'number') {
+        return Number.isFinite(rawValue) ? rawValue : 0;
+      }
+      const cleaned = String(rawValue || '')
+        .trim()
+        .replace(/\s+/g, '')
+        .replace(/[^0-9,.-]/g, '');
+
+      if (!cleaned || cleaned === '-' || cleaned === '.' || cleaned === ',') {
+        return 0;
+      }
+
+      let normalized = cleaned;
+      const hasComma = cleaned.includes(',');
+      const hasDot = cleaned.includes('.');
+
+      if (hasComma && hasDot) {
+        if (cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')) {
+          normalized = cleaned.replace(/\./g, '').replace(',', '.');
+        } else {
+          normalized = cleaned.replace(/,/g, '');
+        }
+      } else if (hasComma) {
+        normalized = cleaned.replace(',', '.');
+      }
+
+      const parsed = Number(normalized);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function sanitizeWeightTyping(inputEl) {
+      if (!inputEl) return;
+      const filtered = inputEl.value.replace(/[^0-9.,]/g, '');
+      if (filtered !== inputEl.value) {
+        inputEl.value = filtered;
+      }
+      if (typeof inputEl.setCustomValidity === 'function') {
+        inputEl.setCustomValidity('');
+      }
     }
 
     function formatDateTime(isoString) {
@@ -2171,6 +2541,7 @@ self.addEventListener('fetch', (event) => {
       try {
         localStorage.setItem(STORAGE_KEYS.MATERIAIS, JSON.stringify(state.materiais));
         localStorage.setItem(STORAGE_KEYS.MOVIMENTACOES, JSON.stringify(state.movimentacoes));
+        localStorage.setItem(STORAGE_KEYS.CLIENTES, JSON.stringify(state.clientes));
         localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(state.config));
       } catch (err) {
         console.error('Erro ao salvar no localStorage:', err);
@@ -2182,10 +2553,12 @@ self.addEventListener('fetch', (event) => {
       try {
         const rawMat = localStorage.getItem(STORAGE_KEYS.MATERIAIS);
         const rawMov = localStorage.getItem(STORAGE_KEYS.MOVIMENTACOES);
+        const rawCli = localStorage.getItem(STORAGE_KEYS.CLIENTES);
         const rawCfg = localStorage.getItem(STORAGE_KEYS.CONFIG);
 
         state.materiais = rawMat ? JSON.parse(rawMat) : structuredClone(DEFAULT_MATERIAIS);
         state.movimentacoes = rawMov ? JSON.parse(rawMov) : createDefaultMovimentacoes();
+        state.clientes = rawCli ? JSON.parse(rawCli) : structuredClone(DEFAULT_CLIENTES);
 
         if (rawCfg) {
           const parsedCfg = JSON.parse(rawCfg);
@@ -2201,9 +2574,9 @@ self.addEventListener('fetch', (event) => {
           state.config = structuredClone(DEFAULT_CONFIG);
         }
       } catch (err) {
-        console.error('Erro ao carregar dados:', err);
         state.materiais = structuredClone(DEFAULT_MATERIAIS);
         state.movimentacoes = createDefaultMovimentacoes();
+        state.clientes = structuredClone(DEFAULT_CLIENTES);
         state.config = structuredClone(DEFAULT_CONFIG);
       }
     }
@@ -2302,6 +2675,7 @@ self.addEventListener('fetch', (event) => {
 
       refreshCategorySelects();
       refreshPaymentSelects();
+      populateClienteSelect();
       updatePwaManifestAndIcons();
       updatePwaUiStatus();
     }
@@ -2355,16 +2729,199 @@ self.addEventListener('fetch', (event) => {
       });
     }
 
+    // ==================== CLIENTES & INTEGRAÇÃO NA COMPRA ====================
+    function populateClienteSelect(preferredId = null) {
+      const sel = document.getElementById('compra-cliente-select');
+      if (!sel) return;
+      const cur = preferredId !== null ? preferredId : sel.value;
+      sel.innerHTML = '<option value="">Puxar cliente cadastrado (opcional)...</option>';
+
+      (state.clientes || []).forEach((cli) => {
+        const opt = document.createElement('option');
+        opt.value = cli.id;
+        const resumoDoc = cli.documento ? ` • ${cli.documento}` : cli.telefone ? ` • ${cli.telefone}` : '';
+        opt.textContent = `${cli.nome}${resumoDoc}`;
+        sel.appendChild(opt);
+      });
+
+      if (cur && (state.clientes || []).some((c) => c.id === cur)) {
+        sel.value = cur;
+      } else {
+        sel.value = '';
+      }
+      renderSelectedClienteDetails();
+    }
+
+    function renderSelectedClienteDetails() {
+      const sel = document.getElementById('compra-cliente-select');
+      const box = document.getElementById('compra-cliente-detalhes');
+      if (!sel || !box) return;
+
+      const cli = (state.clientes || []).find((c) => c.id === sel.value);
+      if (!cli) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      const parts = [];
+      if (cli.telefone) parts.push(`📞 ${escapeHtml(cli.telefone)}`);
+      if (cli.documento) parts.push(`🪪 ${escapeHtml(cli.documento)}`);
+      if (cli.endereco) parts.push(`📍 ${escapeHtml(cli.endereco)}`);
+
+      box.innerHTML = `
+        <div class="font-bold text-[#00FF9C]">Cliente puxado: ${escapeHtml(cli.nome)}</div>
+        ${parts.length ? `<div class="text-slate-300">${parts.join(' • ')}</div>` : '<div class="text-slate-400">Sem telefone, documento ou endereço adicionais.</div>'}
+      `;
+      box.classList.remove('hidden');
+    }
+
+    function applySelectedClienteToCompra() {
+      const sel = document.getElementById('compra-cliente-select');
+      const input = document.getElementById('compra-fornecedor');
+      if (!sel || !input) return;
+
+      const cli = (state.clientes || []).find((c) => c.id === sel.value);
+      if (cli) {
+        input.value = cli.nome;
+      }
+      renderSelectedClienteDetails();
+    }
+
+    function resetClienteForm() {
+      document.getElementById('cliente-edit-id').value = '';
+      document.getElementById('cliente-form-title').textContent = 'Novo Cliente / Fornecedor';
+      document.getElementById('cliente-submit-btn').textContent = '+ Salvar Cliente';
+      document.getElementById('cliente-cancel-btn').classList.add('hidden');
+      document.getElementById('cliente-form').reset();
+    }
+
+    function startEditCliente(id) {
+      const cli = (state.clientes || []).find((c) => c.id === id);
+      if (!cli) return;
+      document.getElementById('cliente-edit-id').value = cli.id;
+      document.getElementById('cliente-nome').value = cli.nome || '';
+      document.getElementById('cliente-telefone').value = cli.telefone || '';
+      document.getElementById('cliente-doc').value = cli.documento || '';
+      document.getElementById('cliente-endereco').value = cli.endereco || '';
+
+      document.getElementById('cliente-form-title').textContent = `Editando: ${cli.nome}`;
+      document.getElementById('cliente-submit-btn').textContent = '✓ Atualizar Cliente';
+      document.getElementById('cliente-cancel-btn').classList.remove('hidden');
+      document.getElementById('cliente-nome').focus();
+    }
+
+    function deleteCliente(id) {
+      const cli = (state.clientes || []).find((c) => c.id === id);
+      if (!cli) return;
+      state.clientes = (state.clientes || []).filter((c) => c.id !== id);
+      saveState();
+      populateClienteSelect();
+      renderClientesTable();
+      if (document.getElementById('cliente-edit-id').value === id) resetClienteForm();
+      showToast(`Cliente "${cli.nome}" removido.`, 'info');
+    }
+
+    function handleClienteSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('cliente-edit-id').value;
+      const nome = (document.getElementById('cliente-nome').value || '').trim();
+      const telefone = (document.getElementById('cliente-telefone').value || '').trim();
+      const documento = (document.getElementById('cliente-doc').value || '').trim();
+      const endereco = (document.getElementById('cliente-endereco').value || '').trim();
+
+      if (!nome) {
+        showToast('Informe o NOME do cliente.', 'error');
+        return;
+      }
+
+      if (editId) {
+        const cli = (state.clientes || []).find((c) => c.id === editId);
+        if (cli) {
+          cli.nome = nome;
+          cli.telefone = telefone;
+          cli.documento = documento;
+          cli.endereco = endereco;
+          showToast(`Cliente "${nome}" atualizado!`, 'success');
+        }
+      } else {
+        state.clientes.unshift({
+          id: `cli-${Date.now()}`,
+          nome,
+          telefone,
+          documento,
+          endereco
+        });
+        showToast(`Cliente "${nome}" cadastrado!`, 'success');
+      }
+
+      saveState();
+      resetClienteForm();
+      populateClienteSelect();
+      renderClientesTable();
+    }
+
+    function renderClientesTable() {
+      const tbody = document.getElementById('clientes-tbody');
+      if (!tbody) return;
+      const query = (document.getElementById('clientes-search')?.value || '').trim().toLowerCase();
+      tbody.innerHTML = '';
+
+      const list = (state.clientes || []).filter((c) =>
+        (c.nome || '').toLowerCase().includes(query) ||
+        (c.telefone || '').toLowerCase().includes(query) ||
+        (c.documento || '').toLowerCase().includes(query) ||
+        (c.endereco || '').toLowerCase().includes(query)
+      );
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500">Nenhum cliente cadastrado ainda.</td></tr>`;
+        return;
+      }
+
+      list.forEach((cli) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-white/[0.03] transition';
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 font-bold text-white">${escapeHtml(cli.nome)}</td>
+          <td class="py-3.5 px-4 text-slate-300 text-xs whitespace-nowrap">${escapeHtml(cli.telefone || '-')}</td>
+          <td class="py-3.5 px-4 text-slate-300 text-xs font-mono whitespace-nowrap">${escapeHtml(cli.documento || '-')}</td>
+          <td class="py-3.5 px-4 text-slate-300 text-xs">${escapeHtml(cli.endereco || '-')}</td>
+          <td class="py-3.5 px-4 text-center whitespace-nowrap">
+            <button type="button" onclick="useClienteInCompra('${cli.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#00FF9C]/15 hover:bg-[#00FF9C]/25 text-[#00FF9C] border border-[#00FF9C]/30 mr-1 transition">Na Compra</button>
+            <button type="button" onclick="startEditCliente('${cli.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white mr-1 transition">Editar</button>
+            <button type="button" onclick="deleteCliente('${cli.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">Excluir</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function useClienteInCompra(id) {
+      const cli = (state.clientes || []).find((c) => c.id === id);
+      if (!cli) return;
+      switchTab('compra');
+      populateClienteSelect(cli.id);
+      document.getElementById('compra-fornecedor').value = cli.nome;
+      renderSelectedClienteDetails();
+      showToast(`Cliente "${cli.nome}" puxado para a compra!`, 'success');
+    }
+
     function addPeso(inputId, amount) {
       const el = document.getElementById(inputId);
-      const cur = parseFloat(el.value) || 0;
-      const dec = Number(state.config.weightDecimals) === 3 ? 3 : 2;
-      el.value = (cur + amount).toFixed(dec);
+      if (!el) return;
+      const cur = parseDecimalInput(el.value);
+      const dec = Number(state.config.weightDecimals) === 2 ? 2 : 3;
+      const nextVal = Math.max(0, Number((cur + (Number(amount) || 0)).toFixed(dec)));
+      el.value = String(nextVal);
+      if (typeof el.setCustomValidity === 'function') {
+        el.setCustomValidity('');
+      }
       if (inputId === 'compra-peso') updateCompraPreview();
       if (inputId === 'venda-peso') updateVendaPreview();
     }
 
-    const VALID_TABS = ['inicio', 'dashboard', 'compra', 'venda', 'materiais', 'historico', 'configuracao'];
+    const VALID_TABS = ['inicio', 'dashboard', 'compra', 'venda', 'clientes', 'materiais', 'historico', 'configuracao'];
 
     function switchTab(tabName) {
       if (!VALID_TABS.includes(tabName)) return;
@@ -2384,10 +2941,13 @@ self.addEventListener('fetch', (event) => {
 
       if (tabName === 'compra') {
         populateMaterialSelect('compra-material', 'precoCompra');
+        populateClienteSelect();
         updateCompraPreview();
       } else if (tabName === 'venda') {
         populateMaterialSelect('venda-material', 'precoVenda');
         updateVendaPreview();
+      } else if (tabName === 'clientes') {
+        renderClientesTable();
       } else if (tabName === 'dashboard') {
         renderDashboard();
       } else if (tabName === 'materiais') {
@@ -2495,7 +3055,7 @@ self.addEventListener('fetch', (event) => {
     // ==================== COMPRA & CAIXA ====================
     function updateCompraPreview() {
       const matId = document.getElementById('compra-material').value;
-      const peso = parseFloat(document.getElementById('compra-peso').value) || 0;
+      const peso = parseDecimalInput(document.getElementById('compra-peso').value);
       const preco = parseFloat(document.getElementById('compra-preco').value) || 0;
       const mat = state.materiais.find((m) => m.id === matId);
       const cash = getCashSummary();
@@ -2522,45 +3082,124 @@ self.addEventListener('fetch', (event) => {
       }
     }
 
+    // ==================== MODELO DE CUPOM / RECIBO TÉRMICO ====================
     function buildReceiptHtml(mov) {
       const cfg = state.config;
-      const titles = {
-        compra: 'COMPROVANTE DE COMPRA (ENTRADA • -CAIXA)',
-        venda: 'COMPROVANTE DE VENDA (SAÍDA ESTOQUE • +CAIXA)',
-        aporte: 'COMPROVANTE DE APORTE DE CAIXA (+ ENTRADA)',
-        sangria: 'COMPROVANTE DE SANGRIA DE CAIXA (- RETIRADA)'
-      };
-      const titulo = titles[mov.tipo] || 'COMPROVANTE DE OPERAÇÃO';
       const isMaterial = mov.tipo === 'compra' || mov.tipo === 'venda';
-      const personLabel =
-        mov.tipo === 'compra'
-          ? 'Fornecedor / Cliente'
-          : mov.tipo === 'venda'
-            ? 'Comprador / Parceiro'
-            : mov.tipo === 'sangria'
-              ? 'Retirado por / Destino'
-              : 'Responsável / Origem';
+      const items = Array.isArray(mov.itens) && mov.itens.length
+        ? mov.itens
+        : [{
+            descricao: isMaterial ? mov.materialNome : (mov.observacao || mov.materialNome),
+            vrKg: Number(mov.precoKg) || 0,
+            kg: Number(mov.pesoKg) || 0,
+            valor: Number(mov.total) || 0
+          }];
+
+      const totalPesoKg = items.reduce((acc, it) => acc + (Number(it.kg) || 0), 0);
+      const totalValor = Number(mov.total) || items.reduce((acc, it) => acc + (Number(it.valor) || 0), 0);
+
+      const rowsHtml = items.map((it) => {
+        const desc = escapeHtml((it.descricao || '').toUpperCase());
+        const vrKgStr = isMaterial ? `R$ ${formatNum(it.vrKg, 2)}` : '—';
+        const kgStr = isMaterial ? formatWeightNumber(it.kg) : '—';
+        const valStr = `R$ ${formatNum(it.valor, 2)}`;
+        return `
+          <tr>
+            <td>${desc}</td>
+            <td class="num">${vrKgStr}</td>
+            <td class="num">${kgStr}</td>
+            <td class="num">${valStr}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const orderPrefix = mov.tipo === 'venda' ? 'Venda' : mov.tipo === 'sangria' ? 'Sangria' : mov.tipo === 'aporte' ? 'Aporte' : 'Pedido';
+      const usuarioLabel = escapeHtml((cfg.receiptOperator || 'OPERADOR').toUpperCase());
+      const dataOperacaoStr = escapeHtml(formatShortDateTime(mov.dataIso));
+      const dataEmissaoStr = escapeHtml(formatShortDateTime(new Date().toISOString()));
+
+      const clienteNome = escapeHtml((mov.parceiro || 'AVULSO').toUpperCase());
+      const clienteEnd = mov.parceiroEndereco ? `<div>${escapeHtml(mov.parceiroEndereco)}</div>` : '';
+      const clienteFone = mov.parceiroTelefone ? `<div>Fone: ${escapeHtml(mov.parceiroTelefone)}</div>` : '';
+      const clienteDoc = mov.parceiroDocumento ? `<div>CPF/CNPJ: ${escapeHtml(mov.parceiroDocumento)}</div>` : '';
+
+      const abaterHtml = cfg.receiptShowObs
+        ? `<div class="coupon-abater">Abater R$ ${formatNum(totalValor, 2)}</div>`
+        : '';
+
+      const clientBlockHtml = cfg.receiptShowBalance
+        ? `
+          <div class="coupon-client-col">
+            <div class="coupon-client-name">${clienteNome}</div>
+            ${clienteEnd}
+            ${clienteFone}
+            ${clienteDoc}
+          </div>
+        `
+        : `<div class="coupon-client-col"><div class="coupon-client-name">${clienteNome}</div></div>`;
 
       return `
-        <div style="font-family: 'Courier New', Courier, monospace; line-height: 1.45;">
-          <div style="text-align:center; border-bottom:1px dashed #666; padding-bottom:8px; margin-bottom:8px;">
-            <strong style="font-size:14px;">${escapeHtml(cfg.receiptHeader || cfg.companyName)}</strong><br/>
-            <span>${titulo}</span><br/>
-            <small>Nº ${escapeHtml(mov.id)} | ${escapeHtml(formatDateTime(mov.dataIso))}</small>
+        <div class="coupon-sheet">
+          <div class="coupon-company-header">
+            <svg class="coupon-recycle-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M24 10L32 24L18 24L24 10Z" fill="currentColor"/>
+              <path d="M24 10L12 30L18 33L29 14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+              <path d="M52 36L36 36L43 24L52 36Z" fill="currentColor"/>
+              <path d="M52 36L40 16L34 19L45 38" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+              <path d="M14 44L28 44L21 56L14 44Z" fill="currentColor"/>
+              <path d="M14 44L36 44L36 50L14 50" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <div class="coupon-company-lines">
+              <div class="coupon-company-title">${escapeHtml(cfg.companyName || 'SUCATAFLOW')}</div>
+              <div>${escapeHtml(cfg.address || '')}</div>
+              <div>Fone ${escapeHtml(cfg.phone || '')}</div>
+              <div>E-Mail ${escapeHtml(cfg.receiptEmail || '')}</div>
+              <div>CNPJ ${escapeHtml(cfg.cnpj || '')}</div>
+              <div>Pix ${escapeHtml(cfg.receiptPix || '')}</div>
+            </div>
           </div>
-          <div><strong>${personLabel}:</strong> ${escapeHtml(mov.parceiro || 'Proprietário')}</div>
-          <div><strong>${isMaterial ? 'Material' : 'Operação'}:</strong> ${escapeHtml(mov.materialNome)}</div>
-          ${isMaterial ? `<div><strong>Peso:</strong> ${escapeHtml(formatKg(mov.pesoKg))}</div>` : ''}
-          ${isMaterial ? `<div><strong>Valor Unitário:</strong> ${escapeHtml(formatBRL(mov.precoKg))}/kg</div>` : ''}
-          <div><strong>Pagamento / Meio:</strong> ${escapeHtml(mov.pagamento)}</div>
-          ${cfg.receiptShowBalance && typeof mov.saldoCaixaApos === 'number' ? `<div><strong>Saldo em Caixa após:</strong> ${escapeHtml(formatBRL(mov.saldoCaixaApos))}</div>` : ''}
-          ${cfg.receiptShowBalance && isMaterial && typeof mov.saldoAposKg === 'number' ? `<div><strong>Estoque após operação:</strong> ${escapeHtml(formatKg(mov.saldoAposKg))}</div>` : ''}
-          ${cfg.receiptShowObs && mov.observacao ? `<div><strong>Obs. / Motivo:</strong> ${escapeHtml(mov.observacao)}</div>` : ''}
-          <div style="border-top:1px dashed #666; margin-top:8px; padding-top:8px; font-size:15px;">
-            <strong>VALOR: ${escapeHtml(formatBRL(mov.total))}</strong>
+
+          <div class="coupon-blessing">${escapeHtml(cfg.receiptHeader || DEFAULT_CONFIG.receiptHeader)}</div>
+          <div class="coupon-pedido">${escapeHtml(orderPrefix)}: ${escapeHtml(String(mov.id || '').replace(/^(CMP-|VND-|APT-|SNG-)/, ''))}</div>
+
+          <div class="coupon-meta-row">
+            <span>Usuário: <strong>${usuarioLabel}</strong></span>
+            <span>${dataOperacaoStr}</span>
           </div>
-          <div style="text-align:center; margin-top:10px; font-size:11px;">
-            ${escapeHtml(cfg.receiptFooter || DEFAULT_CONFIG.receiptFooter)}
+
+          <table class="coupon-table">
+            <thead>
+              <tr>
+                <th>Descrição</th>
+                <th class="num">Vr. KG</th>
+                <th class="num">KG</th>
+                <th class="num">Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+
+          <div class="coupon-summary">
+            <div class="coupon-total-peso">Total Peso Kg ${escapeHtml(formatWeightNumber(totalPesoKg))}</div>
+            <div class="coupon-total-valor">Total R$ ${escapeHtml(formatNum(totalValor, 2))}</div>
+            ${abaterHtml}
+          </div>
+
+          <div class="coupon-parties">
+            <div class="coupon-op-col">${usuarioLabel}</div>
+            ${clientBlockHtml}
+          </div>
+
+          <div class="coupon-emit-date">${dataEmissaoStr}</div>
+
+          <div class="coupon-footer">
+            <div class="coupon-footer-badge">S</div>
+            <div class="coupon-footer-text">
+              <div><strong>${escapeHtml(cfg.companyName || 'SucataFlow')}</strong></div>
+              <div>${escapeHtml(cfg.receiptFooter || DEFAULT_CONFIG.receiptFooter)}</div>
+            </div>
           </div>
         </div>
       `;
@@ -2569,8 +3208,11 @@ self.addEventListener('fetch', (event) => {
     function handleCompraSubmit(e) {
       e.preventDefault();
       const matId = document.getElementById('compra-material').value;
-      const fornecedor = (document.getElementById('compra-fornecedor').value || '').trim() || 'Avulso';
-      const pesoKg = parseFloat(document.getElementById('compra-peso').value);
+      const selectedCliId = document.getElementById('compra-cliente-select').value;
+      const selectedCli = (state.clientes || []).find((c) => c.id === selectedCliId) || null;
+      const fornecedorInput = (document.getElementById('compra-fornecedor').value || '').trim();
+      const fornecedor = fornecedorInput || (selectedCli ? selectedCli.nome : '') || 'Avulso';
+      const pesoKg = parseDecimalInput(document.getElementById('compra-peso').value);
       const precoKg = parseFloat(document.getElementById('compra-preco').value);
       const pagamento = document.getElementById('compra-pagamento').value;
       const observacao = (document.getElementById('compra-obs').value || '').trim();
@@ -2600,6 +3242,10 @@ self.addEventListener('fetch', (event) => {
       const cashAntes = getCashSummary().saldoAtual;
       const saldoCaixaApos = Number((cashAntes - total).toFixed(2));
 
+      const matchedCli = selectedCli || (state.clientes || []).find(
+        (c) => (c.nome || '').trim().toLowerCase() === fornecedor.toLowerCase()
+      ) || null;
+
       const mov = {
         id: `CMP-${Date.now().toString().slice(-6)}`,
         tipo: 'compra',
@@ -2607,6 +3253,9 @@ self.addEventListener('fetch', (event) => {
         materialId: mat.id,
         materialNome: mat.nome,
         parceiro: fornecedor,
+        parceiroTelefone: matchedCli ? (matchedCli.telefone || '') : '',
+        parceiroDocumento: matchedCli ? (matchedCli.documento || '') : '',
+        parceiroEndereco: matchedCli ? (matchedCli.endereco || '') : '',
         pesoKg,
         precoKg,
         total,
@@ -2615,7 +3264,8 @@ self.addEventListener('fetch', (event) => {
         saldoAposKg: novoSaldo,
         saldoCaixaApos,
         pagamento,
-        observacao
+        observacao,
+        itens: [{ descricao: mat.nome, vrKg: precoKg, kg: pesoKg, valor: total }]
       };
 
       state.movimentacoes.unshift(mov);
@@ -2627,6 +3277,8 @@ self.addEventListener('fetch', (event) => {
 
       document.getElementById('compra-peso').value = '';
       document.getElementById('compra-fornecedor').value = '';
+      document.getElementById('compra-cliente-select').value = '';
+      renderSelectedClienteDetails();
       document.getElementById('compra-obs').value = '';
 
       renderAll();
@@ -2638,7 +3290,7 @@ self.addEventListener('fetch', (event) => {
     // ==================== VENDA & CAIXA ====================
     function updateVendaPreview() {
       const matId = document.getElementById('venda-material').value;
-      const peso = parseFloat(document.getElementById('venda-peso').value) || 0;
+      const peso = parseDecimalInput(document.getElementById('venda-peso').value);
       const preco = parseFloat(document.getElementById('venda-preco').value) || 0;
       const mat = state.materiais.find((m) => m.id === matId);
       const cash = getCashSummary();
@@ -2675,7 +3327,7 @@ self.addEventListener('fetch', (event) => {
       e.preventDefault();
       const matId = document.getElementById('venda-material').value;
       const comprador = (document.getElementById('venda-comprador').value || '').trim() || 'Avulso';
-      const pesoKg = parseFloat(document.getElementById('venda-peso').value);
+      const pesoKg = parseDecimalInput(document.getElementById('venda-peso').value);
       const precoKg = parseFloat(document.getElementById('venda-preco').value);
       const pagamento = document.getElementById('venda-pagamento').value;
 
@@ -2709,6 +3361,10 @@ self.addEventListener('fetch', (event) => {
       const cashAntes = getCashSummary().saldoAtual;
       const saldoCaixaApos = Number((cashAntes + total).toFixed(2));
 
+      const matchedCli = (state.clientes || []).find(
+        (c) => (c.nome || '').trim().toLowerCase() === comprador.toLowerCase()
+      ) || null;
+
       const mov = {
         id: `VND-${Date.now().toString().slice(-6)}`,
         tipo: 'venda',
@@ -2716,6 +3372,9 @@ self.addEventListener('fetch', (event) => {
         materialId: mat.id,
         materialNome: mat.nome,
         parceiro: comprador,
+        parceiroTelefone: matchedCli ? (matchedCli.telefone || '') : '',
+        parceiroDocumento: matchedCli ? (matchedCli.documento || '') : '',
+        parceiroEndereco: matchedCli ? (matchedCli.endereco || '') : '',
         pesoKg,
         precoKg,
         total,
@@ -2724,7 +3383,8 @@ self.addEventListener('fetch', (event) => {
         saldoAposKg: novoSaldo,
         saldoCaixaApos,
         pagamento,
-        observacao: ''
+        observacao: '',
+        itens: [{ descricao: mat.nome, vrKg: precoKg, kg: pesoKg, valor: total }]
       };
 
       state.movimentacoes.unshift(mov);
@@ -2743,7 +3403,7 @@ self.addEventListener('fetch', (event) => {
       showToast(`Venda concluída (+${formatBRL(total)} no caixa). Saldo: ${formatBRL(saldoCaixaApos)}.`, 'info');
     }
 
-    // ==================== APORTE (COLOCAR DINHEIRO) & SANGRIA ====================
+    // ==================== APORTE & SANGRIA ====================
     function registerCashOperation({ mode, valor, pessoa, motivo, pagamento = 'Dinheiro' }) {
       const amount = Number(valor);
       if (!amount || amount <= 0) {
@@ -2781,7 +3441,8 @@ self.addEventListener('fetch', (event) => {
         saldoAposKg: null,
         saldoCaixaApos,
         pagamento: pagamento || 'Dinheiro',
-        observacao: cleanReason
+        observacao: cleanReason,
+        itens: [{ descricao: cleanReason, vrKg: 0, kg: 0, valor: Number(amount.toFixed(2)) }]
       };
 
       state.movimentacoes.unshift(mov);
@@ -2862,7 +3523,7 @@ self.addEventListener('fetch', (event) => {
       document.getElementById('material-categoria').value = mat.categoria;
       document.getElementById('material-preco-compra').value = Number(mat.precoCompra).toFixed(2);
       document.getElementById('material-preco-venda').value = Number(mat.precoVenda).toFixed(2);
-      document.getElementById('material-saldo').value = Number(mat.saldoKg).toFixed(2);
+      document.getElementById('material-saldo').value = Number(mat.saldoKg).toFixed(3);
 
       document.getElementById('material-form-title').textContent = `Editando: ${mat.nome}`;
       document.getElementById('material-submit-btn').textContent = '✓ Atualizar Material';
@@ -3023,7 +3684,7 @@ self.addEventListener('fetch', (event) => {
           <td class="py-3 px-3 text-right font-extrabold ${meta.valCls} whitespace-nowrap">${meta.sign} ${formatBRL(mv.total)}</td>
           <td class="py-3 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(mv.pagamento || '-')}</td>
           <td class="py-3 px-3 text-center whitespace-nowrap">
-            <button type="button" onclick="openReceiptModal('${mv.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-slate-200 transition">Recibo</button>
+            <button type="button" onclick="openReceiptModal('${mv.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-slate-200 transition">Cupom</button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -3035,8 +3696,8 @@ self.addEventListener('fetch', (event) => {
       if (!mv) return;
       const html = buildReceiptHtml(mv);
       state.currentReceiptHtml = html;
-      const labels = { compra: 'Recibo de Compra', venda: 'Recibo de Venda', aporte: 'Recibo de Aporte', sangria: 'Recibo de Sangria' };
-      document.getElementById('receipt-modal-title').textContent = `${labels[mv.tipo] || 'Recibo'} • ${mv.id}`;
+      const labels = { compra: 'Cupom de Compra', venda: 'Cupom de Venda', aporte: 'Cupom de Aporte', sangria: 'Cupom de Sangria' };
+      document.getElementById('receipt-modal-title').textContent = `${labels[mv.tipo] || 'Cupom'} • ${mv.id}`;
       document.getElementById('receipt-modal-body').innerHTML = html;
       const modal = document.getElementById('receipt-modal');
       modal.classList.remove('hidden');
@@ -3121,6 +3782,7 @@ self.addEventListener('fetch', (event) => {
         exportadoEm: new Date().toISOString(),
         config: state.config,
         materiais: state.materiais,
+        clientes: state.clientes,
         movimentacoes: state.movimentacoes
       };
       downloadFile(JSON.stringify(payload, null, 2), `sucataflow-caixa-backup-${Date.now()}.json`, 'application/json');
@@ -3128,7 +3790,7 @@ self.addEventListener('fetch', (event) => {
     }
 
     function exportCsv() {
-      const headers = ['ID', 'DataHora', 'Tipo', 'Descricao_Material', 'Pessoa', 'Peso_kg', 'Preco_kg', 'Impacto_Caixa_R$', 'Pagamento', 'Motivo_Observacao'];
+      const headers = ['ID', 'DataHora', 'Tipo', 'Descricao_Material', 'Pessoa', 'Peso_kg', 'Vr_KG', 'Impacto_Caixa_R$', 'Pagamento', 'Motivo_Observacao'];
       const lines = [headers.join(';')];
 
       state.movimentacoes.forEach((m) => {
@@ -3139,7 +3801,7 @@ self.addEventListener('fetch', (event) => {
           m.tipo.toUpperCase(),
           m.materialNome,
           m.parceiro || '-',
-          m.pesoKg ? formatNum(m.pesoKg, 2) : '0,00',
+          m.pesoKg ? formatWeightNumber(m.pesoKg) : '0,000',
           m.precoKg ? formatNum(m.precoKg, 2) : '0,00',
           `${sign}${formatNum(m.total, 2)}`,
           m.pagamento || '',
@@ -3187,11 +3849,14 @@ self.addEventListener('fetch', (event) => {
       document.getElementById('cfg-accent-primary-hex').textContent = cfg.accentPrimary || '#00FF9C';
       document.getElementById('cfg-accent-secondary').value = cfg.accentSecondary || '#00d4ff';
       document.getElementById('cfg-accent-secondary-hex').textContent = cfg.accentSecondary || '#00d4ff';
-      document.getElementById('cfg-weight-decimals').value = String(cfg.weightDecimals || 2);
+      document.getElementById('cfg-weight-decimals').value = String(cfg.weightDecimals === 2 ? 2 : 3);
       document.getElementById('cfg-quick-increment').value = String(cfg.quickIncrement || 10);
       document.getElementById('cfg-shortcuts-enabled').checked = Boolean(cfg.shortcutsEnabled);
       document.getElementById('cfg-compact-mode').checked = Boolean(cfg.compactMode);
 
+      document.getElementById('cfg-receipt-email').value = cfg.receiptEmail || '';
+      document.getElementById('cfg-receipt-pix').value = cfg.receiptPix || '';
+      document.getElementById('cfg-receipt-operator').value = cfg.receiptOperator || 'OPERADOR';
       document.getElementById('cfg-receipt-header').value = cfg.receiptHeader || '';
       document.getElementById('cfg-receipt-footer').value = cfg.receiptFooter || '';
       document.getElementById('cfg-receipt-show-obs').checked = Boolean(cfg.receiptShowObs);
@@ -3244,7 +3909,7 @@ self.addEventListener('fetch', (event) => {
       const cfg = state.config;
       cfg.accentPrimary = document.getElementById('cfg-accent-primary').value || '#00FF9C';
       cfg.accentSecondary = document.getElementById('cfg-accent-secondary').value || '#00d4ff';
-      cfg.weightDecimals = Number(document.getElementById('cfg-weight-decimals').value) === 3 ? 3 : 2;
+      cfg.weightDecimals = Number(document.getElementById('cfg-weight-decimals').value) === 2 ? 2 : 3;
       cfg.quickIncrement = Number(document.getElementById('cfg-quick-increment').value) || 10;
       cfg.shortcutsEnabled = document.getElementById('cfg-shortcuts-enabled').checked;
       cfg.compactMode = document.getElementById('cfg-compact-mode').checked;
@@ -3257,6 +3922,9 @@ self.addEventListener('fetch', (event) => {
 
     function saveRecibosConfig() {
       const cfg = state.config;
+      cfg.receiptEmail = (document.getElementById('cfg-receipt-email').value || '').trim();
+      cfg.receiptPix = (document.getElementById('cfg-receipt-pix').value || '').trim();
+      cfg.receiptOperator = (document.getElementById('cfg-receipt-operator').value || '').trim() || 'OPERADOR';
       cfg.receiptHeader = (document.getElementById('cfg-receipt-header').value || '').trim() || DEFAULT_CONFIG.receiptHeader;
       cfg.receiptFooter = (document.getElementById('cfg-receipt-footer').value || '').trim() || DEFAULT_CONFIG.receiptFooter;
       cfg.receiptShowObs = document.getElementById('cfg-receipt-show-obs').checked;
@@ -3272,7 +3940,13 @@ self.addEventListener('fetch', (event) => {
       saveState();
       refreshPaymentSelects();
       updateVendaPreview();
-      showToast('Regras de recibos, pagamento e estoque salvas!', 'success');
+      if (state.lastCompra) {
+        document.getElementById('compra-last-receipt').innerHTML = buildReceiptHtml(state.lastCompra);
+      }
+      if (state.lastVenda) {
+        document.getElementById('venda-last-receipt').innerHTML = buildReceiptHtml(state.lastVenda);
+      }
+      showToast('Configurações do cupom e pagamento salvas!', 'success');
     }
 
     function renderCategoriesBadges() {
@@ -3373,6 +4047,9 @@ self.addEventListener('fetch', (event) => {
           }
           state.materiais = data.materiais;
           state.movimentacoes = data.movimentacoes;
+          if (Array.isArray(data.clientes)) {
+            state.clientes = data.clientes;
+          }
           if (data.config && typeof data.config === 'object') {
             state.config = {
               ...structuredClone(DEFAULT_CONFIG),
@@ -3410,9 +4087,11 @@ self.addEventListener('fetch', (event) => {
     function factoryResetAll() {
       state.materiais = structuredClone(DEFAULT_MATERIAIS);
       state.movimentacoes = createDefaultMovimentacoes();
+      state.clientes = structuredClone(DEFAULT_CLIENTES);
       state.config = structuredClone(DEFAULT_CONFIG);
       state.lastCompra = null;
       state.lastVenda = null;
+      resetClienteForm();
       saveState();
       applyBrandingAndConfig();
       detectProjectLogoFile();
@@ -3425,6 +4104,7 @@ self.addEventListener('fetch', (event) => {
 
     function renderAll() {
       renderDashboard();
+      renderClientesTable();
       renderMateriaisTable();
       renderHistorico();
       applyBrandingAndConfig();
@@ -3456,8 +4136,12 @@ self.addEventListener('fetch', (event) => {
       document.getElementById('hero-reset-demo-btn').addEventListener('click', factoryResetAll);
 
       document.getElementById('dashboard-search').addEventListener('input', renderDashboard);
+      document.getElementById('clientes-search').addEventListener('input', renderClientesTable);
       document.getElementById('materiais-search').addEventListener('input', renderMateriaisTable);
       document.getElementById('historico-search').addEventListener('input', renderHistorico);
+
+      document.getElementById('cliente-form').addEventListener('submit', handleClienteSubmit);
+      document.getElementById('cliente-cancel-btn').addEventListener('click', resetClienteForm);
 
       document.querySelectorAll('.filter-type-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -3530,12 +4214,29 @@ self.addEventListener('fetch', (event) => {
         if (mat) document.getElementById('compra-preco').value = Number(mat.precoCompra || 0).toFixed(2);
         updateCompraPreview();
       });
-      document.getElementById('compra-peso').addEventListener('input', updateCompraPreview);
+      document.getElementById('compra-cliente-select').addEventListener('change', applySelectedClienteToCompra);
+      document.getElementById('compra-fornecedor').addEventListener('input', () => {
+        const sel = document.getElementById('compra-cliente-select');
+        const cli = (state.clientes || []).find((c) => c.id === sel.value);
+        const curText = document.getElementById('compra-fornecedor').value.trim().toLowerCase();
+        if (cli && cli.nome.toLowerCase() !== curText) {
+          sel.value = '';
+          renderSelectedClienteDetails();
+        }
+      });
+      document.getElementById('compra-peso').addEventListener('input', (e) => {
+        sanitizeWeightTyping(e.target);
+        updateCompraPreview();
+      });
       document.getElementById('compra-preco').addEventListener('input', updateCompraPreview);
       document.getElementById('compra-form').addEventListener('submit', handleCompraSubmit);
       document.getElementById('compra-limpar-btn').addEventListener('click', () => {
-        document.getElementById('compra-peso').value = '';
+        const pesoEl = document.getElementById('compra-peso');
+        pesoEl.value = '';
+        if (typeof pesoEl.setCustomValidity === 'function') pesoEl.setCustomValidity('');
         document.getElementById('compra-fornecedor').value = '';
+        document.getElementById('compra-cliente-select').value = '';
+        renderSelectedClienteDetails();
         document.getElementById('compra-obs').value = '';
         updateCompraPreview();
       });
@@ -3548,11 +4249,16 @@ self.addEventListener('fetch', (event) => {
         if (mat) document.getElementById('venda-preco').value = Number(mat.precoVenda || 0).toFixed(2);
         updateVendaPreview();
       });
-      document.getElementById('venda-peso').addEventListener('input', updateVendaPreview);
+      document.getElementById('venda-peso').addEventListener('input', (e) => {
+        sanitizeWeightTyping(e.target);
+        updateVendaPreview();
+      });
       document.getElementById('venda-preco').addEventListener('input', updateVendaPreview);
       document.getElementById('venda-form').addEventListener('submit', handleVendaSubmit);
       document.getElementById('venda-limpar-btn').addEventListener('click', () => {
-        document.getElementById('venda-peso').value = '';
+        const pesoEl = document.getElementById('venda-peso');
+        pesoEl.value = '';
+        if (typeof pesoEl.setCustomValidity === 'function') pesoEl.setCustomValidity('');
         document.getElementById('venda-comprador').value = '';
         updateVendaPreview();
       });
@@ -3671,6 +4377,7 @@ self.addEventListener('fetch', (event) => {
       bindEvents();
       populateMaterialSelect('compra-material', 'precoCompra');
       populateMaterialSelect('venda-material', 'precoVenda');
+      populateClienteSelect();
       updateCompraPreview();
       updateVendaPreview();
       renderAll();
