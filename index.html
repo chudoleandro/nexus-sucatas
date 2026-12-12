@@ -10,10 +10,8 @@
   <meta name="apple-mobile-web-app-title" content="SucataFlow" />
   <meta name="description" content="SucataFlow — Caixa operacional em tempo real, sangria, compra e venda por kg, estoque e cupom térmico para celular e pátio." />
 
-  <!-- Ícone Apple padrão apontando para o arquivo logo na pasta do projeto -->
-  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="./logo.png" />
-  <link id="favicon-link" rel="icon" type="image/png" href="./logo.png" />
-  <!-- Manifest dinâmico preenchido via script com Blob URL usando ./logo.png -->
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="" />
+  <link id="favicon-link" rel="icon" type="image/png" href="" />
   <link id="pwa-manifest-link" rel="manifest" href="" />
 
   <title>SucataFlow — Caixa Operacional, Sangria & Ferro-Velho (PWA)</title>
@@ -220,11 +218,27 @@
       border-bottom: 1.5px solid #222222;
     }
 
-    .coupon-recycle-icon {
+    .coupon-logo-box {
       width: 44px;
       height: 44px;
       flex-shrink: 0;
       margin-top: 2px;
+      color: #111111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .coupon-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .coupon-recycle-icon {
+      width: 42px;
+      height: 42px;
       color: #111111;
     }
 
@@ -384,6 +398,7 @@
       font-weight: 900;
       font-size: 14px;
       flex-shrink: 0;
+      overflow: hidden;
     }
 
     .coupon-footer-text {
@@ -433,7 +448,7 @@
 
   <!-- ==================== ESTRUTURA COMPLETA SEM MENU LATERAL ==================== -->
   <div id="page-wrapper" class="min-h-screen flex flex-col w-full max-w-full overflow-x-hidden">
-    <!-- 1. TOPO COM CAPA E LOGO -->
+    <!-- 1. TOPO COM CAPA E LOGO PERSONALIZÁVEL PELO CLIENTE -->
     <section id="top-hero-banner" aria-label="Capa e Identidade da Empresa" class="relative overflow-hidden border-b border-white/10 bg-[#08090A]">
       <div id="hero-cover-layer" class="absolute inset-0 bg-cover bg-center scale-105 transition-all duration-500"></div>
 
@@ -494,28 +509,41 @@
           </div>
         </div>
 
-        <!-- Identidade (Logo + Nome + Dados) e KPIs de Resumo -->
+        <!-- Identidade (Logo do Cliente + Nome + Dados) e KPIs de Resumo -->
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3.5 sm:gap-5">
-            <div class="shrink-0 relative">
-              <img
-                id="hero-custom-logo"
-                alt="Logo da Empresa"
-                class="w-20 h-20 sm:w-24 sm:h-24 object-contain rounded-2xl border border-white/20 bg-black/60 p-2 shadow-2xl"
-              />
-              <div
-                id="hero-default-logo"
-                class="hidden w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#0D1117]/85 backdrop-blur-md border border-[#00FF9C]/45 flex-col items-center justify-center shadow-[0_0_32px_rgba(0,255,156,0.2)]"
+            <div class="shrink-0 flex flex-col items-center">
+              <button
+                type="button"
+                onclick="openClientLogoPicker()"
+                title="Clique para enviar ou alterar a logo da sua empresa"
+                class="group relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#0D1117]/85 backdrop-blur-md border border-white/20 hover:border-[#00FF9C]/60 flex flex-col items-center justify-center shadow-2xl overflow-hidden transition cursor-pointer"
               >
-                <span class="text-3xl sm:text-4xl">♻️</span>
-                <span class="text-[9px] font-mono font-bold tracking-widest uppercase text-[#00FF9C] mt-0.5">SUCATAFLOW</span>
-              </div>
-              <span
+                <img
+                  id="hero-custom-logo"
+                  alt="Logo da Empresa"
+                  class="hidden w-full h-full object-contain p-2"
+                />
+                <div
+                  id="hero-default-logo"
+                  class="flex flex-col items-center justify-center p-2 text-center"
+                >
+                  <span class="text-2xl sm:text-3xl">🖼️</span>
+                  <span class="text-[9px] font-bold tracking-wide uppercase text-[#00FF9C] mt-1 leading-tight">Sua Logo</span>
+                </div>
+                <span class="absolute inset-x-0 bottom-0 bg-black/80 text-[9px] font-bold text-white py-0.5 opacity-0 group-hover:opacity-100 transition">
+                  Trocar Logo
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onclick="openClientLogoPicker()"
                 id="hero-logo-source-badge"
-                class="mt-1.5 inline-block px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-black/65 text-[#00FF9C] border border-[#00FF9C]/25"
+                class="mt-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-black/65 hover:bg-white/10 text-[#00FF9C] border border-[#00FF9C]/25 transition cursor-pointer"
               >
-                logo.png
-              </span>
+                + Enviar Logo
+              </button>
             </div>
 
             <div class="min-w-0">
@@ -606,18 +634,17 @@
       <!-- Card de instalação PWA para celular -->
       <div id="pwa-mobile-guide-card" class="mb-5 p-4 rounded-2xl bg-[#0D1117] border border-[#00FF9C]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 no-print">
         <div class="flex items-start sm:items-center gap-3">
-          <img
-            id="pwa-guide-logo"
-            alt="Ícone do App"
-            class="w-11 h-11 rounded-xl object-contain bg-black/60 border border-white/15 p-1 shrink-0"
-          />
+          <div id="pwa-guide-logo-box" class="w-11 h-11 rounded-xl bg-black/60 border border-white/15 p-1 shrink-0 flex items-center justify-center overflow-hidden">
+            <img id="pwa-guide-logo" alt="Ícone do App" class="hidden w-full h-full object-contain" />
+            <span id="pwa-guide-logo-placeholder" class="text-xl">♻️</span>
+          </div>
           <div class="text-xs sm:text-sm">
             <div class="font-extrabold text-white flex flex-wrap items-center gap-2">
               <span>Instalar SucataFlow como App no Celular</span>
               <span id="pwa-standalone-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00FF9C]/20 text-[#00FF9C]">App Instalado</span>
             </div>
             <p id="pwa-guide-text" class="text-xs text-slate-300/90 mt-0.5">
-              Usa a logo da pasta do projeto (<code class="text-[#00FF9C]">logo.png</code>). No Android/Chrome toque em <strong>Instalar App</strong> ou no menu <strong>⋮ → Adicionar à tela inicial</strong>; no iPhone/Safari toque em <strong>Compartilhar → Adicionar à Tela de Início</strong>.
+              Use a logo da sua empresa no sistema e instale na tela inicial. No Android/Chrome toque em <strong>Instalar App</strong> ou no menu <strong>⋮ → Adicionar à tela inicial</strong>; no iPhone/Safari toque em <strong>Compartilhar → Adicionar à Tela de Início</strong>.
             </p>
           </div>
         </div>
@@ -750,7 +777,7 @@
           <button type="button" onclick="switchTab('configuracao')" class="surface-card p-4 sm:p-5 text-left hover:border-[#00d4ff]/40 transition group">
             <div class="text-2xl mb-2">⚙️</div>
             <div class="text-base font-extrabold text-white group-hover:text-[#00d4ff] transition">5 Submenus de Ajuste</div>
-            <p class="text-xs text-slate-400 mt-1">Personalize capa, logo, cores, balança, cupons, categorias e licença.</p>
+            <p class="text-xs text-slate-400 mt-1">Personalize sua logo, capa, cores, balança, cupons, categorias e licença.</p>
           </button>
         </div>
       </section>
@@ -1535,8 +1562,8 @@
         <!-- SUBMENU 1: IDENTIDADE & CAPA -->
         <div id="cfg-panel-identidade" class="cfg-panel surface-card p-4 sm:p-6 space-y-5">
           <div class="border-b border-white/10 pb-3">
-            <h3 class="text-base sm:text-lg font-bold text-white">Identidade da Empresa, Logo da Pasta & Capa</h3>
-            <p class="text-xs text-slate-400">Por padrão carrega <code class="text-[#00FF9C]">logo.png</code> (com fallback para <code class="text-[#00FF9C]">logo.jpg</code>, <code class="text-[#00FF9C]">logo.webp</code>, <code class="text-[#00FF9C]">logo.svg</code>) da pasta do projeto, ou aceite upload/URL.</p>
+            <h3 class="text-base sm:text-lg font-bold text-white">Identidade da Empresa, Logo do Cliente & Capa</h3>
+            <p class="text-xs text-slate-400">O cliente pode enviar a própria logo (PNG, JPG, WEBP, SVG) do aparelho ou colar um link/URL da logo, e remover quando quiser.</p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1564,11 +1591,23 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-1">
             <div class="p-4 rounded-2xl bg-[#08090A] border border-white/10 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-[#00FF9C]">Logo (Arquivo 'logo' da Pasta)</span>
-                <button id="cfg-clear-logo-btn" type="button" class="text-xs text-[#00FF9C] hover:underline font-semibold">Usar 'logo' da Pasta</button>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#00FF9C]">Logo Própria do Cliente</span>
+                <button id="cfg-clear-logo-btn" type="button" class="text-xs text-rose-300 hover:underline font-semibold">Remover Logo</button>
               </div>
+
+              <div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#0D1117] border border-white/10">
+                <div class="w-14 h-14 rounded-xl bg-black/60 border border-white/15 flex items-center justify-center overflow-hidden shrink-0">
+                  <img id="cfg-logo-preview-img" alt="Prévia da Logo" class="hidden w-full h-full object-contain p-1" />
+                  <span id="cfg-logo-preview-empty" class="text-xs text-slate-500 font-semibold">Sem logo</span>
+                </div>
+                <div class="text-xs text-slate-400 min-w-0">
+                  <div class="font-bold text-white">Prévia da Logo</div>
+                  <div id="cfg-logo-status-text" class="truncate">Nenhuma logo enviada ainda</div>
+                </div>
+              </div>
+
               <input id="cfg-logo-file" type="file" accept="image/*" class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border file:border-white/10 file:bg-white/10 file:text-white file:font-semibold" />
-              <input id="cfg-logo-url" type="text" placeholder="Ex.: ./logo.png ou URL de imagem..." class="input-dark w-full px-3 py-2 text-xs" />
+              <input id="cfg-logo-url" type="text" placeholder="Ou cole aqui o link/URL da logo do cliente..." class="input-dark w-full px-3 py-2 text-xs" />
             </div>
 
             <div class="p-4 rounded-2xl bg-[#08090A] border border-white/10 space-y-3">
@@ -1783,15 +1822,15 @@
         <div id="cfg-panel-licenca" class="cfg-panel hidden surface-card p-4 sm:p-6 space-y-6">
           <div class="border-b border-white/10 pb-3">
             <h3 class="text-base sm:text-lg font-bold text-white">Dados, Backup Completo, PWA & Licença do Cliente</h3>
-            <p class="text-xs text-slate-400">Exportação/importação JSON, arquivos PWA com <code class="text-[#00FF9C]">logo.png</code>, limpeza e licença.</p>
+            <p class="text-xs text-slate-400">Exportação/importação JSON, manifest PWA com a logo do cliente, limpeza e licença.</p>
           </div>
 
           <div class="p-4 rounded-2xl bg-[#08090A] border border-[#00FF9C]/25 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 class="text-sm font-bold text-white">📲 Aplicativo no Celular (PWA com logo.png)</h4>
+                <h4 class="text-sm font-bold text-white">📲 Aplicativo no Celular (PWA com Logo do Cliente)</h4>
                 <p class="text-xs text-slate-400">
-                  O app já gera o manifest dinâmico apontando para <code class="text-[#00FF9C]">./logo.png</code>. Se publicar em servidor/hospedagem, você também pode baixar <code class="text-slate-200">manifest.json</code> e <code class="text-slate-200">sw.js</code> para colocar junto de <code class="text-[#00FF9C]">logo.png</code>.
+                  O manifest dinâmico acompanha a logo enviada ou informada pelo cliente. Também é possível baixar <code class="text-slate-200">manifest.json</code> e <code class="text-slate-200">sw.js</code> para publicação.
                 </p>
               </div>
               <button type="button" onclick="triggerPwaInstall()" class="btn-accent-primary px-4 py-2 rounded-xl text-xs font-extrabold">
@@ -1860,7 +1899,7 @@
             </div>
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 text-xs text-slate-400">
-              <span>Versão: <strong class="text-slate-200">SucataFlow PWA Cupom v3.3</strong> • Armazenamento: <strong class="text-slate-200">localStorage</strong></span>
+              <span>Versão: <strong class="text-slate-200">SucataFlow PWA Cupom v3.4</strong> • Armazenamento: <strong class="text-slate-200">localStorage</strong></span>
               <button id="save-licenca-btn" type="button" class="btn-accent-primary px-5 py-2.5 rounded-xl text-xs font-extrabold">
                 ✓ Salvar Dados de Licença
               </button>
@@ -1939,14 +1978,17 @@
     <div class="surface-card max-w-md w-full p-5 sm:p-6 border border-[#00FF9C]/30 space-y-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <div class="flex items-center gap-2.5">
-          <img id="pwa-modal-logo" alt="Logo" class="w-9 h-9 rounded-lg object-contain bg-black/60 border border-white/15 p-1" />
+          <div class="w-9 h-9 rounded-lg bg-black/60 border border-white/15 p-1 flex items-center justify-center overflow-hidden shrink-0">
+            <img id="pwa-modal-logo" alt="Logo" class="hidden w-full h-full object-contain" />
+            <span id="pwa-modal-logo-placeholder" class="text-lg">♻️</span>
+          </div>
           <h3 class="text-base font-bold text-white">Instalar na Tela Inicial do Celular</h3>
         </div>
         <button type="button" onclick="closePwaHelpModal()" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-lg">✕</button>
       </div>
 
       <div id="pwa-help-steps" class="text-xs sm:text-sm text-slate-300 space-y-3 leading-relaxed">
-        <p>O aplicativo está configurado para usar o arquivo <strong class="text-[#00FF9C]">logo</strong> da pasta do projeto (ex.: <code class="text-[#00FF9C]">./logo.png</code>) como ícone do app.</p>
+        <p>Você pode enviar ou alterar a <strong class="text-[#00FF9C]">logo da sua empresa</strong> em <strong>Configuração → Identidade & Capa</strong> (ou clicando na logo no topo).</p>
         <div class="p-3 rounded-xl bg-[#08090A] border border-white/10 space-y-1.5">
           <strong class="text-white block">Android (Chrome / Edge / Samsung Internet):</strong>
           <span>1. Toque no menu de 3 pontos (<strong>⋮</strong>) no canto superior.</span><br />
@@ -1976,8 +2018,6 @@
       PWA_GUIDE_DISMISSED: 'sucataflow_pwa_guide_dismissed_v1'
     };
 
-    const PROJECT_LOGO_CANDIDATES = ['./logo.png', './logo.jpg', './logo.jpeg', './logo.webp', './logo.svg'];
-
     const DEFAULT_CATEGORIES = [
       'Alumínio',
       'Cobre',
@@ -1999,7 +2039,7 @@
       receiptPix: '00.000.000/0001-00',
       receiptOperator: 'OPERADOR',
       logoSrc: '',
-      resolvedProjectLogo: './logo.png',
+      logoLabel: '',
       coverSrc: '',
       coverOverlayOpacity: 75,
       compactHero: false,
@@ -2145,89 +2185,135 @@
       lastVenda: null,
       currentReceiptHtml: '',
       deferredInstallPrompt: null,
-      projectLogoFound: false,
       manifestBlobUrl: ''
     };
 
-    // ==================== PWA & LOGO DA PASTA DO PROJETO ====================
-    function getActiveLogoSrc() {
-      if (state.config.logoSrc) return state.config.logoSrc;
-      return state.config.resolvedProjectLogo || './logo.png';
+    // ==================== LOGO PERSONALIZÁVEL DO CLIENTE & PWA ====================
+    function openClientLogoPicker() {
+      switchTab('configuracao');
+      switchConfigSubtab('identidade');
+      setTimeout(() => {
+        const fileInput = document.getElementById('cfg-logo-file');
+        if (fileInput) fileInput.click();
+      }, 120);
     }
 
-    function detectProjectLogoFile() {
-      if (state.config.logoSrc) {
-        applyLogoElements(state.config.logoSrc, 'Personalizada');
-        updatePwaManifestAndIcons();
-        return;
-      }
-
-      let idx = 0;
-      const tryNext = () => {
-        if (idx >= PROJECT_LOGO_CANDIDATES.length) {
-          state.projectLogoFound = false;
-          state.config.resolvedProjectLogo = './logo.png';
-          applyLogoElements('./logo.png', 'logo.png');
-          updatePwaManifestAndIcons();
-          return;
-        }
-        const candidate = PROJECT_LOGO_CANDIDATES[idx++];
-        const probe = new Image();
-        probe.onload = () => {
-          state.projectLogoFound = true;
-          state.config.resolvedProjectLogo = candidate;
-          applyLogoElements(candidate, candidate.replace('./', ''));
-          updatePwaManifestAndIcons();
-        };
-        probe.onerror = () => {
-          tryNext();
-        };
-        probe.src = `${candidate}?v=${Date.now()}`;
-      };
-
-      tryNext();
-    }
-
-    function applyLogoElements(src, badgeText) {
+    function applyClientLogoElements() {
+      const src = (state.config.logoSrc || '').trim();
       const customLogo = document.getElementById('hero-custom-logo');
       const defaultLogo = document.getElementById('hero-default-logo');
       const badge = document.getElementById('hero-logo-source-badge');
+
       const guideLogo = document.getElementById('pwa-guide-logo');
+      const guidePlaceholder = document.getElementById('pwa-guide-logo-placeholder');
       const modalLogo = document.getElementById('pwa-modal-logo');
+      const modalPlaceholder = document.getElementById('pwa-modal-logo-placeholder');
 
-      if (badge && badgeText) badge.textContent = badgeText;
-      if (guideLogo) guideLogo.src = src;
-      if (modalLogo) modalLogo.src = src;
+      const cfgPreviewImg = document.getElementById('cfg-logo-preview-img');
+      const cfgPreviewEmpty = document.getElementById('cfg-logo-preview-empty');
+      const cfgStatusText = document.getElementById('cfg-logo-status-text');
 
-      if (customLogo && defaultLogo) {
+      if (!src) {
+        if (customLogo) {
+          customLogo.src = '';
+          customLogo.classList.add('hidden');
+        }
+        if (defaultLogo) defaultLogo.classList.remove('hidden');
+        if (badge) badge.textContent = '+ Enviar Logo';
+
+        if (guideLogo) {
+          guideLogo.src = '';
+          guideLogo.classList.add('hidden');
+        }
+        if (guidePlaceholder) guidePlaceholder.classList.remove('hidden');
+
+        if (modalLogo) {
+          modalLogo.src = '';
+          modalLogo.classList.add('hidden');
+        }
+        if (modalPlaceholder) modalPlaceholder.classList.remove('hidden');
+
+        if (cfgPreviewImg) {
+          cfgPreviewImg.src = '';
+          cfgPreviewImg.classList.add('hidden');
+        }
+        if (cfgPreviewEmpty) cfgPreviewEmpty.classList.remove('hidden');
+        if (cfgStatusText) cfgStatusText.textContent = 'Nenhuma logo enviada ainda';
+        return;
+      }
+
+      if (customLogo) {
         customLogo.onerror = () => {
           customLogo.classList.add('hidden');
-          defaultLogo.classList.remove('hidden');
-          defaultLogo.classList.add('flex');
+          if (defaultLogo) defaultLogo.classList.remove('hidden');
         };
         customLogo.onload = () => {
           customLogo.classList.remove('hidden');
-          defaultLogo.classList.add('hidden');
-          defaultLogo.classList.remove('flex');
+          if (defaultLogo) defaultLogo.classList.add('hidden');
         };
         customLogo.src = src;
+      }
+      if (badge) badge.textContent = state.config.logoLabel ? `Logo: ${state.config.logoLabel}` : '✓ Logo Ativa';
+
+      if (guideLogo) {
+        guideLogo.onload = () => {
+          guideLogo.classList.remove('hidden');
+          if (guidePlaceholder) guidePlaceholder.classList.add('hidden');
+        };
+        guideLogo.onerror = () => {
+          guideLogo.classList.add('hidden');
+          if (guidePlaceholder) guidePlaceholder.classList.remove('hidden');
+        };
+        guideLogo.src = src;
+      }
+
+      if (modalLogo) {
+        modalLogo.onload = () => {
+          modalLogo.classList.remove('hidden');
+          if (modalPlaceholder) modalPlaceholder.classList.add('hidden');
+        };
+        modalLogo.onerror = () => {
+          modalLogo.classList.add('hidden');
+          if (modalPlaceholder) modalPlaceholder.classList.remove('hidden');
+        };
+        modalLogo.src = src;
+      }
+
+      if (cfgPreviewImg) {
+        cfgPreviewImg.onload = () => {
+          cfgPreviewImg.classList.remove('hidden');
+          if (cfgPreviewEmpty) cfgPreviewEmpty.classList.add('hidden');
+        };
+        cfgPreviewImg.onerror = () => {
+          cfgPreviewImg.classList.add('hidden');
+          if (cfgPreviewEmpty) cfgPreviewEmpty.classList.remove('hidden');
+        };
+        cfgPreviewImg.src = src;
+      }
+      if (cfgStatusText) {
+        cfgStatusText.textContent = state.config.logoLabel || 'Logo personalizada ativa';
       }
     }
 
     function generateManifestObject() {
-      const logoUrl = state.config.logoSrc && !state.config.logoSrc.startsWith('data:')
-        ? state.config.logoSrc
-        : (state.config.resolvedProjectLogo || './logo.png');
-      const mime = logoUrl.endsWith('.svg')
-        ? 'image/svg+xml'
-        : logoUrl.endsWith('.webp')
-          ? 'image/webp'
-          : (logoUrl.endsWith('.jpg') || logoUrl.endsWith('.jpeg'))
-            ? 'image/jpeg'
-            : 'image/png';
-
       const name = state.config.companyName || 'SucataFlow';
       const shortName = name.slice(0, 12) || 'SucataFlow';
+      const icons = [];
+
+      const customSrc = (state.config.logoSrc || '').trim();
+      if (customSrc && !customSrc.startsWith('data:')) {
+        const mime = customSrc.endsWith('.svg')
+          ? 'image/svg+xml'
+          : customSrc.endsWith('.webp')
+            ? 'image/webp'
+            : (customSrc.endsWith('.jpg') || customSrc.endsWith('.jpeg'))
+              ? 'image/jpeg'
+              : 'image/png';
+        icons.push(
+          { src: customSrc, sizes: '192x192', type: mime, purpose: 'any' },
+          { src: customSrc, sizes: '512x512', type: mime, purpose: 'any maskable' }
+        );
+      }
 
       return {
         name,
@@ -2240,20 +2326,17 @@
         background_color: '#08090A',
         theme_color: state.config.accentPrimary || '#00FF9C',
         lang: 'pt-BR',
-        icons: [
-          { src: logoUrl, sizes: '192x192', type: mime, purpose: 'any' },
-          { src: logoUrl, sizes: '512x512', type: mime, purpose: 'any maskable' }
-        ]
+        icons
       };
     }
 
     function updatePwaManifestAndIcons() {
       try {
-        const iconUrl = getActiveLogoSrc();
+        const customSrc = (state.config.logoSrc || '').trim();
         const appleLink = document.getElementById('apple-touch-icon-link');
         const favLink = document.getElementById('favicon-link');
-        if (appleLink) appleLink.href = iconUrl;
-        if (favLink) favLink.href = iconUrl;
+        if (appleLink) appleLink.href = customSrc || '';
+        if (favLink) favLink.href = customSrc || '';
 
         const themeMeta = document.querySelector('meta[name="theme-color"]');
         if (themeMeta) themeMeta.content = state.config.accentPrimary || '#00FF9C';
@@ -2280,9 +2363,7 @@
           const CACHE_NAME = 'sucataflow-pwa-cache-v1';
           self.addEventListener('install', (event) => {
             self.skipWaiting();
-            event.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './logo.png']).catch(() => {}))
-            );
+            event.waitUntil(caches.open(CACHE_NAME).catch(() => {}));
           });
           self.addEventListener('activate', (event) => {
             event.waitUntil(
@@ -2396,7 +2477,7 @@
 
     function downloadServiceWorkerJs() {
       const swContent = `const CACHE_NAME = 'sucataflow-pwa-v1';
-const ASSETS_TO_CACHE = ['./', './sucataflow-pwa-mobile.html', './logo.png', './manifest.json'];
+const ASSETS_TO_CACHE = ['./', './manifest.json'];
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE).catch(() => {})));
@@ -2562,9 +2643,11 @@ self.addEventListener('fetch', (event) => {
 
         if (rawCfg) {
           const parsedCfg = JSON.parse(rawCfg);
+          const cleanLogo = parsedCfg.logoSrc && !parsedCfg.logoSrc.startsWith('./logo.') ? parsedCfg.logoSrc : '';
           state.config = {
             ...structuredClone(DEFAULT_CONFIG),
             ...parsedCfg,
+            logoSrc: cleanLogo,
             license: {
               ...structuredClone(DEFAULT_CONFIG.license),
               ...(parsedCfg.license || {})
@@ -2618,11 +2701,7 @@ self.addEventListener('fetch', (event) => {
       }
       document.getElementById('hero-toggle-compact-btn').textContent = cfg.compactHero ? '↕ Expandir Capa' : '↕ Reduzir Capa';
 
-      if (cfg.logoSrc) {
-        applyLogoElements(cfg.logoSrc, 'Personalizada');
-      } else {
-        applyLogoElements(cfg.resolvedProjectLogo || './logo.png', (cfg.resolvedProjectLogo || './logo.png').replace('./', ''));
-      }
+      applyClientLogoElements();
 
       const coverLayer = document.getElementById('hero-cover-layer');
       const coverFallback = document.getElementById('hero-cover-fallback');
@@ -3138,17 +3217,28 @@ self.addEventListener('fetch', (event) => {
         `
         : `<div class="coupon-client-col"><div class="coupon-client-name">${clienteNome}</div></div>`;
 
+      const customLogoUrl = (cfg.logoSrc || '').trim();
+      const headerLogoHtml = customLogoUrl
+        ? `<img src="${escapeHtml(customLogoUrl)}" alt="Logo" class="coupon-logo-img" />`
+        : `
+          <svg class="coupon-recycle-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M24 10L32 24L18 24L24 10Z" fill="currentColor"/>
+            <path d="M24 10L12 30L18 33L29 14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <path d="M52 36L36 36L43 24L52 36Z" fill="currentColor"/>
+            <path d="M52 36L40 16L34 19L45 38" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <path d="M14 44L28 44L21 56L14 44Z" fill="currentColor"/>
+            <path d="M14 44L36 44L36 50L14 50" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        `;
+
+      const footerBadgeHtml = customLogoUrl
+        ? `<img src="${escapeHtml(customLogoUrl)}" alt="Logo" class="w-full h-full object-contain p-0.5" />`
+        : `<span>${escapeHtml((cfg.companyName || 'S').charAt(0).toUpperCase())}</span>`;
+
       return `
         <div class="coupon-sheet">
           <div class="coupon-company-header">
-            <svg class="coupon-recycle-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M24 10L32 24L18 24L24 10Z" fill="currentColor"/>
-              <path d="M24 10L12 30L18 33L29 14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-              <path d="M52 36L36 36L43 24L52 36Z" fill="currentColor"/>
-              <path d="M52 36L40 16L34 19L45 38" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-              <path d="M14 44L28 44L21 56L14 44Z" fill="currentColor"/>
-              <path d="M14 44L36 44L36 50L14 50" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-            </svg>
+            <div class="coupon-logo-box">${headerLogoHtml}</div>
             <div class="coupon-company-lines">
               <div class="coupon-company-title">${escapeHtml(cfg.companyName || 'SUCATAFLOW')}</div>
               <div>${escapeHtml(cfg.address || '')}</div>
@@ -3195,7 +3285,7 @@ self.addEventListener('fetch', (event) => {
           <div class="coupon-emit-date">${dataEmissaoStr}</div>
 
           <div class="coupon-footer">
-            <div class="coupon-footer-badge">S</div>
+            <div class="coupon-footer-badge">${footerBadgeHtml}</div>
             <div class="coupon-footer-text">
               <div><strong>${escapeHtml(cfg.companyName || 'SucataFlow')}</strong></div>
               <div>${escapeHtml(cfg.receiptFooter || DEFAULT_CONFIG.receiptFooter)}</div>
@@ -3866,6 +3956,7 @@ self.addEventListener('fetch', (event) => {
 
       renderCategoriesBadges();
       refreshCategorySelects();
+      applyClientLogoElements();
 
       const lic = cfg.license || DEFAULT_CONFIG.license;
       document.getElementById('cfg-lic-status').value = lic.status || 'Ativa';
@@ -3882,8 +3973,17 @@ self.addEventListener('fetch', (event) => {
         return;
       }
       const reader = new FileReader();
-      reader.onload = (ev) => callback(String(ev.target.result || ''));
+      reader.onload = (ev) => callback(String(ev.target.result || ''), file.name);
       reader.readAsDataURL(file);
+    }
+
+    function refreshReceiptsWithCurrentConfig() {
+      if (state.lastCompra) {
+        document.getElementById('compra-last-receipt').innerHTML = buildReceiptHtml(state.lastCompra);
+      }
+      if (state.lastVenda) {
+        document.getElementById('venda-last-receipt').innerHTML = buildReceiptHtml(state.lastVenda);
+      }
     }
 
     function saveIdentidadeConfig() {
@@ -3897,11 +3997,15 @@ self.addEventListener('fetch', (event) => {
 
       const logoUrl = (document.getElementById('cfg-logo-url').value || '').trim();
       const coverUrl = (document.getElementById('cfg-cover-url').value || '').trim();
-      if (logoUrl) cfg.logoSrc = logoUrl;
+      if (logoUrl) {
+        cfg.logoSrc = logoUrl;
+        cfg.logoLabel = 'URL';
+      }
       if (coverUrl) cfg.coverSrc = coverUrl;
 
       saveState();
       applyBrandingAndConfig();
+      refreshReceiptsWithCurrentConfig();
       showToast('Identidade e capa salvas com sucesso!', 'success');
     }
 
@@ -3940,12 +4044,7 @@ self.addEventListener('fetch', (event) => {
       saveState();
       refreshPaymentSelects();
       updateVendaPreview();
-      if (state.lastCompra) {
-        document.getElementById('compra-last-receipt').innerHTML = buildReceiptHtml(state.lastCompra);
-      }
-      if (state.lastVenda) {
-        document.getElementById('venda-last-receipt').innerHTML = buildReceiptHtml(state.lastVenda);
-      }
+      refreshReceiptsWithCurrentConfig();
       showToast('Configurações do cupom e pagamento salvas!', 'success');
     }
 
@@ -4059,11 +4158,11 @@ self.addEventListener('fetch', (event) => {
           }
           saveState();
           applyBrandingAndConfig();
-          detectProjectLogoFile();
           hydrateConfigInputs();
           renderAll();
           updateCompraPreview();
           updateVendaPreview();
+          refreshReceiptsWithCurrentConfig();
           showToast('Backup completo restaurado com sucesso!', 'success');
         } catch (err) {
           showToast('Falha ao ler o arquivo JSON.', 'error');
@@ -4094,7 +4193,6 @@ self.addEventListener('fetch', (event) => {
       resetClienteForm();
       saveState();
       applyBrandingAndConfig();
-      detectProjectLogoFile();
       hydrateConfigInputs();
       renderAll();
       updateCompraPreview();
@@ -4295,13 +4393,25 @@ self.addEventListener('fetch', (event) => {
       });
 
       document.getElementById('cfg-logo-file').addEventListener('change', (e) => {
-        readImageFileAsDataUrl(e.target, (dataUrl) => {
+        readImageFileAsDataUrl(e.target, (dataUrl, fileName) => {
           state.config.logoSrc = dataUrl;
+          state.config.logoLabel = fileName || 'Arquivo';
           document.getElementById('cfg-logo-url').value = '';
           saveState();
           applyBrandingAndConfig();
-          showToast('Logo carregada e salva!', 'success');
+          refreshReceiptsWithCurrentConfig();
+          showToast('Logo do cliente carregada e salva!', 'success');
         });
+      });
+
+      document.getElementById('cfg-logo-url').addEventListener('change', (e) => {
+        const url = (e.target.value || '').trim();
+        state.config.logoSrc = url;
+        state.config.logoLabel = url ? 'URL' : '';
+        saveState();
+        applyBrandingAndConfig();
+        refreshReceiptsWithCurrentConfig();
+        if (url) showToast('URL da logo salva!', 'success');
       });
 
       document.getElementById('cfg-cover-file').addEventListener('change', (e) => {
@@ -4316,12 +4426,13 @@ self.addEventListener('fetch', (event) => {
 
       document.getElementById('cfg-clear-logo-btn').addEventListener('click', () => {
         state.config.logoSrc = '';
+        state.config.logoLabel = '';
         document.getElementById('cfg-logo-url').value = '';
         document.getElementById('cfg-logo-file').value = '';
         saveState();
-        detectProjectLogoFile();
         applyBrandingAndConfig();
-        showToast('Voltou a usar o arquivo logo da pasta do projeto.', 'info');
+        refreshReceiptsWithCurrentConfig();
+        showToast('Logo removida. Envie ou cole uma logo quando quiser.', 'info');
       });
 
       document.getElementById('cfg-clear-cover-btn').addEventListener('click', () => {
@@ -4381,7 +4492,6 @@ self.addEventListener('fetch', (event) => {
       updateCompraPreview();
       updateVendaPreview();
       renderAll();
-      detectProjectLogoFile();
       registerSafeServiceWorker();
       hydrateConfigInputs();
       switchTab('inicio');
