@@ -1244,6 +1244,9 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <select id="historico-payment-filter" class="glass-input rounded-xl px-3 py-2 text-xs sm:text-sm font-medium w-full sm:w-44">
+              <option value="__ALL__">Todos os Meios</option>
+            </select>
             <input id="historico-search" type="text" placeholder="Buscar material, pessoa, motivo..." class="glass-input rounded-xl px-3.5 py-2 text-sm w-full sm:w-56" />
             <button type="button" id="print-relatorio-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-white border border-white/10 transition">🖨️ Relatório</button>
             <button type="button" id="export-csv-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#00FF9C]/15 hover:bg-[#00FF9C]/25 text-[#00FF9C] border border-[#00FF9C]/30 transition">📄 CSV</button>
@@ -1263,7 +1266,7 @@
                 <th class="py-3 px-3 text-right">Vr. KG</th>
                 <th class="py-3 px-3 text-right">Valor (Caixa)</th>
                 <th class="py-3 px-3">Meio</th>
-                <th class="py-3 px-3 text-center">Cupom</th>
+                <th class="py-3 px-3 text-center">Ações</th>
               </tr>
             </thead>
             <tbody id="historico-tbody" class="divide-y divide-white/5"></tbody>
@@ -1706,8 +1709,8 @@
         </div>
 
         <div class="rounded-xl bg-[#090c10] border border-white/10 p-3.5 space-y-2">
-          <div class="font-extrabold text-white uppercase tracking-wider text-[11px]">Publicação em Hospedagem (GitHub Pages / Netlify / Vercel)</div>
-          <p class="text-slate-400">Se for hospedar online, você pode baixar o <code class="text-[#00FF9C]">manifest.json</code> e o <code class="text-[#00d4ff]">sw.js</code> gerados com os dados da sua empresa:</p>
+          <div class="font-extrabold text-white uppercase tracking-wider text-[11px]">Publicação no GitHub Pages</div>
+          <p class="text-slate-400">Suba este arquivo como <code class="text-[#00FF9C]">index.html</code> na raiz do repositório e, se desejar, baixe <code class="text-[#00FF9C]">manifest.json</code> e <code class="text-[#00d4ff]">sw.js</code> para colocar na mesma pasta:</p>
           <div class="flex flex-wrap gap-2 pt-1">
             <button type="button" onclick="downloadPwaManifest()" class="px-3 py-1.5 rounded-lg font-bold bg-[#00FF9C]/15 hover:bg-[#00FF9C]/25 text-[#00FF9C] border border-[#00FF9C]/30">Baixar manifest.json</button>
             <button type="button" onclick="copyManifestJson()" class="px-3 py-1.5 rounded-lg font-bold bg-white/10 hover:bg-white/15 text-slate-200 border border-white/10">Copiar manifest.json</button>
@@ -1925,6 +1928,7 @@
       activeTab: 'inicio',
       activeCfgSubtab: 'identidade',
       historicoFilter: 'all',
+      historicoPaymentFilter: '__ALL__',
       lastCompra: null,
       lastVenda: null,
       currentReceiptHtml: '',
@@ -2428,6 +2432,22 @@ self.addEventListener('fetch', (event) => {
       return { aportes, vendas, compras, sangrias, entradas, saidas, saldoAtual };
     }
 
+    function recalculateMovimentacoesCashTimeline() {
+      const chronological = [...(state.movimentacoes || [])].sort(
+        (a, b) => new Date(a.dataIso || 0) - new Date(b.dataIso || 0)
+      );
+      let running = 0;
+      chronological.forEach((mv) => {
+        const val = Number(mv.total) || 0;
+        if (mv.tipo === 'aporte' || mv.tipo === 'venda') {
+          running = Number((running + val).toFixed(2));
+        } else if (mv.tipo === 'compra' || mv.tipo === 'sangria') {
+          running = Number((running - val).toFixed(2));
+        }
+        mv.saldoCaixaApos = running;
+      });
+    }
+
     function formatBRL(value) {
       return (Number(value) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
@@ -2739,6 +2759,19 @@ self.addEventListener('fetch', (event) => {
         });
         if (cur && methods.includes(cur)) sel.value = cur;
       });
+
+      const histPaySel = document.getElementById('historico-payment-filter');
+      if (histPaySel) {
+        const curHist = state.historicoPaymentFilter || '__ALL__';
+        histPaySel.innerHTML = '<option value="__ALL__">Todos os Meios</option>';
+        methods.forEach((pm) => {
+          const opt = document.createElement('option');
+          opt.value = pm;
+          opt.textContent = pm;
+          histPaySel.appendChild(opt);
+        });
+        histPaySel.value = (curHist === '__ALL__' || methods.includes(curHist)) ? curHist : '__ALL__';
+      }
     }
 
     // ==================== CLIENTES & INTEGRAÇÃO NA COMPRA ====================
@@ -2969,6 +3002,7 @@ self.addEventListener('fetch', (event) => {
         refreshCategorySelects();
         renderMateriaisTable();
       } else if (tabName === 'historico') {
+        refreshPaymentSelects();
         renderHistorico();
       } else if (tabName === 'configuracao') {
         hydrateConfigInputs();
@@ -3648,16 +3682,66 @@ self.addEventListener('fetch', (event) => {
     // ==================== HISTÓRICO, CAIXA & RELATÓRIOS ====================
     function getFilteredMovimentacoes() {
       const query = (document.getElementById('historico-search').value || '').trim().toLowerCase();
+      const payFilter = state.historicoPaymentFilter || '__ALL__';
       return state.movimentacoes.filter((mv) => {
         const matchType = state.historicoFilter === 'all' || mv.tipo === state.historicoFilter;
+        const matchPay = payFilter === '__ALL__' || (mv.pagamento || '') === payFilter;
         const matchText =
           !query ||
           (mv.materialNome || '').toLowerCase().includes(query) ||
           (mv.parceiro || '').toLowerCase().includes(query) ||
           (mv.observacao || '').toLowerCase().includes(query) ||
           (mv.id || '').toLowerCase().includes(query);
-        return matchType && matchText;
+        return matchType && matchPay && matchText;
       });
+    }
+
+    function deleteMovimentacao(movId) {
+      const idx = (state.movimentacoes || []).findIndex((m) => m.id === movId);
+      if (idx === -1) return;
+      const mv = state.movimentacoes[idx];
+
+      // Estorno proporcional de estoque quando houver material vinculado
+      if (mv.materialId && (Number(mv.pesoKg) || 0) > 0) {
+        const mat = state.materiais.find((m) => m.id === mv.materialId);
+        if (mat) {
+          const peso = Number(mv.pesoKg) || 0;
+          const curSaldo = Number(mat.saldoKg) || 0;
+          if (mv.tipo === 'compra') {
+            mat.saldoKg = Number(Math.max(0, curSaldo - peso).toFixed(3));
+          } else if (mv.tipo === 'venda') {
+            mat.saldoKg = Number((curSaldo + peso).toFixed(3));
+          }
+        }
+      }
+
+      state.movimentacoes.splice(idx, 1);
+      recalculateMovimentacoesCashTimeline();
+
+      if (state.lastCompra && state.lastCompra.id === movId) {
+        state.lastCompra = state.movimentacoes.find((m) => m.tipo === 'compra') || null;
+        document.getElementById('compra-last-receipt').innerHTML = state.lastCompra
+          ? buildReceiptHtml(state.lastCompra)
+          : '<p class="text-xs text-slate-500 text-center">Nenhuma compra registrada nesta sessão ainda.<br />Confirme uma compra ao lado para gerar o cupom.</p>';
+        document.getElementById('compra-print-last-btn').disabled = !state.lastCompra;
+      }
+
+      if (state.lastVenda && state.lastVenda.id === movId) {
+        state.lastVenda = state.movimentacoes.find((m) => m.tipo === 'venda') || null;
+        document.getElementById('venda-last-receipt').innerHTML = state.lastVenda
+          ? buildReceiptHtml(state.lastVenda)
+          : '<p class="text-xs text-slate-500 text-center">Nenhuma venda registrada nesta sessão ainda.<br />Confirme uma venda ao lado para gerar o cupom.</p>';
+        document.getElementById('venda-print-last-btn').disabled = !state.lastVenda;
+      }
+
+      saveState();
+      if (typeof window.deleteDocFromFirestore === 'function') {
+        window.deleteDocFromFirestore('movimentacoes', movId);
+      }
+      renderAll();
+      updateCompraPreview();
+      updateVendaPreview();
+      showToast(`Lançamento ${movId} removido e caixa/estoque recalculados.`, 'info');
     }
 
     function renderHistorico() {
@@ -3713,7 +3797,8 @@ self.addEventListener('fetch', (event) => {
           <td class="py-3 px-3 text-right font-extrabold ${meta.valCls} whitespace-nowrap">${meta.sign} ${formatBRL(mv.total)}</td>
           <td class="py-3 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(mv.pagamento || '-')}</td>
           <td class="py-3 px-3 text-center whitespace-nowrap">
-            <button type="button" onclick="openReceiptModal('${mv.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-slate-200 transition">Cupom</button>
+            <button type="button" onclick="openReceiptModal('${mv.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-slate-200 mr-1 transition">Cupom</button>
+            <button type="button" onclick="deleteMovimentacao('${mv.id}')" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition" title="Excluir lançamento">✕</button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -4133,6 +4218,8 @@ self.addEventListener('fetch', (event) => {
       state.movimentacoes = createDefaultMovimentacoes();
       state.clientes = cloneData(DEFAULT_CLIENTES);
       state.config = cloneData(DEFAULT_CONFIG);
+      state.historicoFilter = 'all';
+      state.historicoPaymentFilter = '__ALL__';
       state.lastCompra = null;
       state.lastVenda = null;
       resetClienteForm();
@@ -4174,6 +4261,7 @@ self.addEventListener('fetch', (event) => {
       startEditMaterial,
       deleteMaterial,
       openReceiptModal,
+      deleteMovimentacao,
       removeCategory,
       renderAll,
       hydrateConfigInputs,
@@ -4233,6 +4321,10 @@ self.addEventListener('fetch', (event) => {
       document.getElementById('clientes-search').addEventListener('input', renderClientesTable);
       document.getElementById('materiais-search').addEventListener('input', renderMateriaisTable);
       document.getElementById('historico-search').addEventListener('input', renderHistorico);
+      document.getElementById('historico-payment-filter').addEventListener('change', (e) => {
+        state.historicoPaymentFilter = e.target.value || '__ALL__';
+        renderHistorico();
+      });
 
       document.getElementById('cliente-form').addEventListener('submit', handleClienteSubmit);
       document.getElementById('cliente-cancel-btn').addEventListener('click', resetClienteForm);
@@ -4303,30 +4395,25 @@ self.addEventListener('fetch', (event) => {
         if (e.target.id === 'cash-modal') closeCashModal();
       });
 
-      document.getElementById('compra-material').addEventListener('change', (e) => {
-        const mat = state.materiais.find((m) => m.id === e.target.value);
-        if (mat) document.getElementById('compra-preco').value = Number(mat.precoCompra).toFixed(2);
+      document.getElementById('compra-material').addEventListener('change', () => {
+        const mat = state.materiais.find((m) => m.id === document.getElementById('compra-material').value);
+        if (mat) document.getElementById('compra-preco').value = Number(mat.precoCompra || 0).toFixed(2);
         updateCompraPreview();
       });
       document.getElementById('compra-cliente-select').addEventListener('change', applySelectedClienteToCompra);
-      document.getElementById('compra-fornecedor').addEventListener('input', () => {
-        const sel = document.getElementById('compra-cliente-select');
-        const val = (document.getElementById('compra-fornecedor').value || '').trim().toLowerCase();
-        const found = (state.clientes || []).find((c) => (c.nome || '').trim().toLowerCase() === val);
-        sel.value = found ? found.id : '';
-        renderSelectedClienteDetails();
+      const compraPesoInput = document.getElementById('compra-peso');
+      compraPesoInput.addEventListener('input', () => {
+        sanitizeWeightTyping(compraPesoInput);
+        updateCompraPreview();
       });
-
-      const compraPesoEl = document.getElementById('compra-peso');
-      compraPesoEl.addEventListener('input', () => {
-        sanitizeWeightTyping(compraPesoEl);
+      compraPesoInput.addEventListener('change', () => {
+        sanitizeWeightTyping(compraPesoInput);
         updateCompraPreview();
       });
       document.getElementById('compra-preco').addEventListener('input', updateCompraPreview);
       document.getElementById('compra-form').addEventListener('submit', handleCompraSubmit);
       document.getElementById('compra-limpar-btn').addEventListener('click', () => {
-        compraPesoEl.value = '';
-        compraPesoEl.setCustomValidity('');
+        document.getElementById('compra-peso').value = '';
         document.getElementById('compra-fornecedor').value = '';
         document.getElementById('compra-cliente-select').value = '';
         renderSelectedClienteDetails();
@@ -4337,22 +4424,24 @@ self.addEventListener('fetch', (event) => {
         if (state.lastCompra) printHtmlContent(buildReceiptHtml(state.lastCompra));
       });
 
-      document.getElementById('venda-material').addEventListener('change', (e) => {
-        const mat = state.materiais.find((m) => m.id === e.target.value);
-        if (mat) document.getElementById('venda-preco').value = Number(mat.precoVenda).toFixed(2);
+      document.getElementById('venda-material').addEventListener('change', () => {
+        const mat = state.materiais.find((m) => m.id === document.getElementById('venda-material').value);
+        if (mat) document.getElementById('venda-preco').value = Number(mat.precoVenda || 0).toFixed(2);
         updateVendaPreview();
       });
-
-      const vendaPesoEl = document.getElementById('venda-peso');
-      vendaPesoEl.addEventListener('input', () => {
-        sanitizeWeightTyping(vendaPesoEl);
+      const vendaPesoInput = document.getElementById('venda-peso');
+      vendaPesoInput.addEventListener('input', () => {
+        sanitizeWeightTyping(vendaPesoInput);
+        updateVendaPreview();
+      });
+      vendaPesoInput.addEventListener('change', () => {
+        sanitizeWeightTyping(vendaPesoInput);
         updateVendaPreview();
       });
       document.getElementById('venda-preco').addEventListener('input', updateVendaPreview);
       document.getElementById('venda-form').addEventListener('submit', handleVendaSubmit);
       document.getElementById('venda-limpar-btn').addEventListener('click', () => {
-        vendaPesoEl.value = '';
-        vendaPesoEl.setCustomValidity('');
+        document.getElementById('venda-peso').value = '';
         document.getElementById('venda-comprador').value = '';
         updateVendaPreview();
       });
@@ -4367,6 +4456,18 @@ self.addEventListener('fetch', (event) => {
       document.getElementById('export-csv-btn').addEventListener('click', exportCsv);
       document.getElementById('export-json-btn').addEventListener('click', exportFullBackupJson);
 
+      document.getElementById('close-receipt-modal').addEventListener('click', closeReceiptModal);
+      document.getElementById('close-receipt-modal-2').addEventListener('click', closeReceiptModal);
+      document.getElementById('modal-print-btn').addEventListener('click', () => {
+        if (state.currentReceiptHtml) printHtmlContent(state.currentReceiptHtml);
+      });
+      document.getElementById('receipt-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'receipt-modal') closeReceiptModal();
+      });
+      document.getElementById('pwa-help-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'pwa-help-modal') closePwaHelpModal();
+      });
+
       document.querySelectorAll('.cfg-subtab').forEach((btn) => {
         btn.addEventListener('click', () => switchConfigSubtab(btn.dataset.cfg));
       });
@@ -4374,17 +4475,48 @@ self.addEventListener('fetch', (event) => {
       document.getElementById('cfg-cover-overlay').addEventListener('input', (e) => {
         document.getElementById('cfg-cover-overlay-val').textContent = `${e.target.value}%`;
       });
+      document.getElementById('cfg-accent-primary').addEventListener('input', (e) => {
+        document.getElementById('cfg-accent-primary-hex').textContent = e.target.value;
+      });
+      document.getElementById('cfg-accent-secondary').addEventListener('input', (e) => {
+        document.getElementById('cfg-accent-secondary-hex').textContent = e.target.value;
+      });
+
       document.getElementById('cfg-logo-file').addEventListener('change', (e) => {
         readImageFileAsDataUrl(e.target, (dataUrl, fileName) => {
           state.config.logoSrc = dataUrl;
-          state.config.logoLabel = fileName || 'Logo';
+          state.config.logoLabel = fileName || 'Arquivo local';
           document.getElementById('cfg-logo-url').value = '';
           saveState();
-          applyBrandingAndConfig();
+          applyClientLogoElements();
+          updatePwaManifestAndIcons();
           refreshReceiptsWithCurrentConfig();
-          showToast(`Logo "${fileName || 'enviada'}" salva e aplicada no sistema, cupom e PWA!`, 'success');
+          showToast('Logo da empresa enviada e salva!', 'success');
         });
       });
+
+      document.getElementById('cfg-logo-url').addEventListener('change', (e) => {
+        const val = (e.target.value || '').trim();
+        state.config.logoSrc = val;
+        state.config.logoLabel = val ? 'URL' : '';
+        saveState();
+        applyClientLogoElements();
+        updatePwaManifestAndIcons();
+        refreshReceiptsWithCurrentConfig();
+      });
+
+      document.getElementById('cfg-clear-logo-btn').addEventListener('click', () => {
+        state.config.logoSrc = '';
+        state.config.logoLabel = '';
+        document.getElementById('cfg-logo-file').value = '';
+        document.getElementById('cfg-logo-url').value = '';
+        saveState();
+        applyClientLogoElements();
+        updatePwaManifestAndIcons();
+        refreshReceiptsWithCurrentConfig();
+        showToast('Logo removida.', 'info');
+      });
+
       document.getElementById('cfg-cover-file').addEventListener('change', (e) => {
         readImageFileAsDataUrl(e.target, (dataUrl) => {
           state.config.coverSrc = dataUrl;
@@ -4394,16 +4526,7 @@ self.addEventListener('fetch', (event) => {
           showToast('Imagem de capa carregada!', 'success');
         });
       });
-      document.getElementById('cfg-clear-logo-btn').addEventListener('click', () => {
-        state.config.logoSrc = '';
-        state.config.logoLabel = '';
-        document.getElementById('cfg-logo-file').value = '';
-        document.getElementById('cfg-logo-url').value = '';
-        saveState();
-        applyBrandingAndConfig();
-        refreshReceiptsWithCurrentConfig();
-        showToast('Logo removida.', 'info');
-      });
+
       document.getElementById('cfg-clear-cover-btn').addEventListener('click', () => {
         state.config.coverSrc = '';
         document.getElementById('cfg-cover-file').value = '';
@@ -4412,14 +4535,8 @@ self.addEventListener('fetch', (event) => {
         applyBrandingAndConfig();
         showToast('Imagem de capa removida.', 'info');
       });
-      document.getElementById('save-identidade-btn').addEventListener('click', saveIdentidadeConfig);
 
-      document.getElementById('cfg-accent-primary').addEventListener('input', (e) => {
-        document.getElementById('cfg-accent-primary-hex').textContent = e.target.value;
-      });
-      document.getElementById('cfg-accent-secondary').addEventListener('input', (e) => {
-        document.getElementById('cfg-accent-secondary-hex').textContent = e.target.value;
-      });
+      document.getElementById('save-identidade-btn').addEventListener('click', saveIdentidadeConfig);
       document.getElementById('save-aparencia-btn').addEventListener('click', saveAparenciaConfig);
       document.getElementById('reset-aparencia-btn').addEventListener('click', () => {
         state.config.accentPrimary = DEFAULT_CONFIG.accentPrimary;
@@ -4434,7 +4551,6 @@ self.addEventListener('fetch', (event) => {
         renderAll();
         showToast('Aparência restaurada ao padrão!', 'info');
       });
-
       document.getElementById('save-recibos-btn').addEventListener('click', saveRecibosConfig);
 
       document.getElementById('cfg-add-category-btn').addEventListener('click', addCategory);
@@ -4451,25 +4567,13 @@ self.addEventListener('fetch', (event) => {
       document.getElementById('cfg-clear-history-btn').addEventListener('click', clearOnlyHistory);
       document.getElementById('cfg-factory-reset-btn').addEventListener('click', factoryResetAll);
 
-      document.getElementById('close-receipt-modal').addEventListener('click', closeReceiptModal);
-      document.getElementById('close-receipt-modal-2').addEventListener('click', closeReceiptModal);
-      document.getElementById('receipt-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'receipt-modal') closeReceiptModal();
-      });
-      document.getElementById('modal-print-btn').addEventListener('click', () => {
-        if (state.currentReceiptHtml) printHtmlContent(state.currentReceiptHtml);
-      });
-
-      document.getElementById('pwa-help-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'pwa-help-modal') closePwaHelpModal();
-      });
-
       document.addEventListener('keydown', (e) => {
         if (!state.isAuthenticated) return;
         if (e.key === 'Escape') {
           closeReceiptModal();
           closeCashModal();
           closePwaHelpModal();
+          return;
         }
         if (!state.config.shortcutsEnabled) return;
         if (e.key === 'F2') {
@@ -4484,291 +4588,215 @@ self.addEventListener('fetch', (event) => {
       });
     }
 
-    function init() {
-      loadState();
-      bindEvents();
-      renderAll();
-      populateMaterialSelect('compra-material', 'precoCompra');
-      populateMaterialSelect('venda-material', 'precoVenda');
-      updateCompraPreview();
-      updateVendaPreview();
-      hydrateConfigInputs();
-      registerSafeServiceWorker();
-      syncLoginScreenBranding();
-
-      if (isSessionAuthenticated()) {
-        setAuthenticatedState(true);
-        switchTab('inicio');
-      } else {
-        setAuthenticatedState(false);
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', init);
+    // ==================== INICIALIZAÇÃO ====================
+    loadState();
+    recalculateMovimentacoesCashTimeline();
+    bindEvents();
+    renderAll();
+    populateMaterialSelect('compra-material', 'precoCompra');
+    populateMaterialSelect('venda-material', 'precoVenda');
+    updateCompraPreview();
+    updateVendaPreview();
+    registerSafeServiceWorker();
+    setAuthenticatedState(isSessionAuthenticated());
+    syncLoginScreenBranding();
   </script>
 
-  <!-- ==================== INTEGRAÇÃO MULTI-TENANT FIREBASE (AUTH + FIRESTORE) ==================== -->
+  <!-- ==================== INTEGRAÇÃO FIREBASE AUTH + FIRESTORE MULTI-TENANT ==================== -->
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import {
       getAuth,
+      onAuthStateChanged,
       signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
+      signOut
     } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
     import {
       getFirestore,
       doc,
-      getDoc,
       setDoc,
+      getDoc,
       deleteDoc,
-      collection,
-      getDocs,
       onSnapshot
     } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-    const TENANT_STORAGE_KEY = 'sucataflow_caixa_tenant_id_v1';
-    const firebaseConfig = window.SUCATAFLOW_FIREBASE_CONFIG || null;
-
-    if (!firebaseConfig || !firebaseConfig.apiKey || firebaseConfig.apiKey.includes('COLE_AQUI')) {
-      console.info('[SucataFlow Cloud] Firebase não configurado. Rodando em modo local.');
+    const fbConfig = window.SUCATAFLOW_FIREBASE_CONFIG;
+    if (!fbConfig || !fbConfig.apiKey) {
+      console.warn('Configuração Firebase ausente.');
     } else {
-      const app = initializeApp(firebaseConfig);
+      const app = initializeApp(fbConfig);
       const auth = getAuth(app);
       const db = getFirestore(app);
 
-      let activeTenantId = localStorage.getItem(TENANT_STORAGE_KEY) || '';
-      let isApplyingRemoteSnapshot = false;
-      let unsubscribers = [];
+      let activeTenantId = '';
+      let unsubMeta = null;
+      let unsubMateriais = null;
+      let unsubClientes = null;
+      let unsubMovimentacoes = null;
+      let isApplyingRemote = false;
+      let syncTimer = null;
 
-      function cleanupListeners() {
-        unsubscribers.forEach((fn) => {
-          try { fn(); } catch (_) {}
+      function stopCloudListeners() {
+        [unsubMeta, unsubMateriais, unsubClientes, unsubMovimentacoes].forEach((fn) => {
+          if (typeof fn === 'function') fn();
         });
-        unsubscribers = [];
-      }
-
-      function refreshAppViews() {
-        if (typeof window.applyBrandingAndConfig === 'function') window.applyBrandingAndConfig();
-        if (typeof window.renderAll === 'function') window.renderAll();
-        if (typeof window.populateClienteSelect === 'function') window.populateClienteSelect();
-        if (typeof window.updateCompraPreview === 'function') window.updateCompraPreview();
-        if (typeof window.updateVendaPreview === 'function') window.updateVendaPreview();
-        if (typeof window.hydrateConfigInputs === 'function') window.hydrateConfigInputs();
-      }
-
-      async function resolveTenantIdForUser(user) {
-        if (!user) return '';
-        try {
-          const userDocRef = doc(db, 'users', user.uid);
-          const userSnap = await getDoc(userDocRef);
-          if (userSnap.exists() && userSnap.data().tenantId) {
-            return String(userSnap.data().tenantId);
-          }
-          await setDoc(userDocRef, {
-            email: user.email || '',
-            tenantId: user.uid,
-            role: 'owner',
-            updatedAt: new Date().toISOString()
-          }, { merge: true });
-        } catch (err) {
-          console.warn('[SucataFlow Cloud] Falha ao ler/criar perfil users/{uid}, usando uid como tenantId:', err);
-        }
-        return user.uid;
+        unsubMeta = null;
+        unsubMateriais = null;
+        unsubClientes = null;
+        unsubMovimentacoes = null;
       }
 
       async function seedInitialTenantIfEmpty(tenantId) {
-        const s = window.state;
-        if (!s || !tenantId) return;
-
-        const settingsRef = doc(db, 'tenants', tenantId, 'settings', 'main');
-        const settingsSnap = await getDoc(settingsRef);
-
-        if (!settingsSnap.exists()) {
-          await setDoc(settingsRef, {
-            ...s.config,
-            updatedAt: new Date().toISOString()
-          }, { merge: true });
-        }
-
-        const matSnap = await getDocs(collection(db, 'tenants', tenantId, 'materiais'));
-        if (matSnap.empty && Array.isArray(s.materiais) && s.materiais.length) {
-          for (const mat of s.materiais) {
-            if (!mat.id) continue;
-            await setDoc(doc(db, 'tenants', tenantId, 'materiais', String(mat.id)), mat, { merge: true });
+        const st = window.state;
+        const metaRef = doc(db, 'tenants', tenantId, 'meta', 'config');
+        const snap = await getDoc(metaRef);
+        if (!snap.exists() && st) {
+          await setDoc(metaRef, { config: st.config || {}, updatedAt: Date.now() }, { merge: true });
+          for (const m of (st.materiais || [])) {
+            await setDoc(doc(db, 'tenants', tenantId, 'materiais', m.id), m, { merge: true });
           }
-        }
-
-        const cliSnap = await getDocs(collection(db, 'tenants', tenantId, 'clientes'));
-        if (cliSnap.empty && Array.isArray(s.clientes) && s.clientes.length) {
-          for (const cli of s.clientes) {
-            if (!cli.id) continue;
-            await setDoc(doc(db, 'tenants', tenantId, 'clientes', String(cli.id)), cli, { merge: true });
+          for (const c of (st.clientes || [])) {
+            await setDoc(doc(db, 'tenants', tenantId, 'clientes', c.id), c, { merge: true });
           }
-        }
-
-        const movSnap = await getDocs(collection(db, 'tenants', tenantId, 'movimentacoes'));
-        if (movSnap.empty && Array.isArray(s.movimentacoes) && s.movimentacoes.length) {
-          for (const mov of s.movimentacoes) {
-            if (!mov.id) continue;
-            await setDoc(doc(db, 'tenants', tenantId, 'movimentacoes', String(mov.id)), mov, { merge: true });
+          for (const mv of (st.movimentacoes || [])) {
+            await setDoc(doc(db, 'tenants', tenantId, 'movimentacoes', mv.id), mv, { merge: true });
           }
         }
       }
 
       function attachTenantListeners(tenantId) {
-        cleanupListeners();
-        if (!tenantId) return;
-
+        stopCloudListeners();
         activeTenantId = tenantId;
-        localStorage.setItem(TENANT_STORAGE_KEY, tenantId);
         if (window.state) {
           window.state.tenantId = tenantId;
           window.state.cloudConnected = true;
         }
+        try {
+          localStorage.setItem('sucataflow_caixa_tenant_id_v1', tenantId);
+        } catch (err) {}
         if (typeof window.updateCloudBadge === 'function') {
           window.updateCloudBadge();
         }
 
-        const settingsRef = doc(db, 'tenants', tenantId, 'settings', 'main');
-        unsubscribers.push(
-          onSnapshot(settingsRef, (snap) => {
-            if (!snap.exists() || !window.state) return;
-            isApplyingRemoteSnapshot = true;
+        unsubMeta = onSnapshot(doc(db, 'tenants', tenantId, 'meta', 'config'), (snap) => {
+          if (!snap.exists() || !window.state) return;
+          const data = snap.data() || {};
+          if (data.config && typeof data.config === 'object') {
+            isApplyingRemote = true;
+            window.state.config = {
+              ...window.state.config,
+              ...data.config,
+              auth: { ...(window.state.config.auth || {}), ...(data.config.auth || {}) },
+              license: { ...(window.state.config.license || {}), ...(data.config.license || {}) }
+            };
             try {
-              const remoteCfg = snap.data();
-              window.state.config = {
-                ...window.state.config,
-                ...remoteCfg,
-                auth: { ...(window.state.config.auth || {}), ...(remoteCfg.auth || {}) },
-                license: { ...(window.state.config.license || {}), ...(remoteCfg.license || {}) }
-              };
               localStorage.setItem('sucataflow_caixa_config_v1', JSON.stringify(window.state.config));
-              refreshAppViews();
-            } finally {
-              isApplyingRemoteSnapshot = false;
-            }
-          })
-        );
+            } catch (err) {}
+            if (typeof window.applyBrandingAndConfig === 'function') window.applyBrandingAndConfig();
+            if (typeof window.hydrateConfigInputs === 'function') window.hydrateConfigInputs();
+            isApplyingRemote = false;
+          }
+        });
 
-        const matCol = collection(db, 'tenants', tenantId, 'materiais');
-        unsubscribers.push(
-          onSnapshot(matCol, (snap) => {
-            if (!window.state) return;
-            isApplyingRemoteSnapshot = true;
+        unsubMateriais = onSnapshot(doc(db, 'tenants', tenantId, 'collections', 'materiais'), (snap) => {
+          if (!snap.exists() || !window.state) return;
+          const items = Array.isArray(snap.data().items) ? snap.data().items : null;
+          if (items) {
+            isApplyingRemote = true;
+            window.state.materiais = items;
             try {
-              const list = [];
-              snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-              if (list.length > 0) {
-                window.state.materiais = list;
-                localStorage.setItem('sucataflow_caixa_materiais_v1', JSON.stringify(list));
-                refreshAppViews();
-              }
-            } finally {
-              isApplyingRemoteSnapshot = false;
-            }
-          })
-        );
+              localStorage.setItem('sucataflow_caixa_materiais_v1', JSON.stringify(items));
+            } catch (err) {}
+            if (typeof window.renderAll === 'function') window.renderAll();
+            isApplyingRemote = false;
+          }
+        });
 
-        const cliCol = collection(db, 'tenants', tenantId, 'clientes');
-        unsubscribers.push(
-          onSnapshot(cliCol, (snap) => {
-            if (!window.state) return;
-            isApplyingRemoteSnapshot = true;
+        unsubClientes = onSnapshot(doc(db, 'tenants', tenantId, 'collections', 'clientes'), (snap) => {
+          if (!snap.exists() || !window.state) return;
+          const items = Array.isArray(snap.data().items) ? snap.data().items : null;
+          if (items) {
+            isApplyingRemote = true;
+            window.state.clientes = items;
             try {
-              const list = [];
-              snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-              if (list.length > 0) {
-                window.state.clientes = list;
-                localStorage.setItem('sucataflow_caixa_clientes_v1', JSON.stringify(list));
-                refreshAppViews();
-              }
-            } finally {
-              isApplyingRemoteSnapshot = false;
-            }
-          })
-        );
+              localStorage.setItem('sucataflow_caixa_clientes_v1', JSON.stringify(items));
+            } catch (err) {}
+            if (typeof window.populateClienteSelect === 'function') window.populateClienteSelect();
+            if (typeof window.renderClientesTable === 'function') window.renderClientesTable();
+            isApplyingRemote = false;
+          }
+        });
 
-        const movCol = collection(db, 'tenants', tenantId, 'movimentacoes');
-        unsubscribers.push(
-          onSnapshot(movCol, (snap) => {
-            if (!window.state) return;
-            isApplyingRemoteSnapshot = true;
+        unsubMovimentacoes = onSnapshot(doc(db, 'tenants', tenantId, 'collections', 'movimentacoes'), (snap) => {
+          if (!snap.exists() || !window.state) return;
+          const items = Array.isArray(snap.data().items) ? snap.data().items : null;
+          if (items) {
+            isApplyingRemote = true;
+            window.state.movimentacoes = items;
             try {
-              const list = [];
-              snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-              if (list.length > 0) {
-                list.sort((a, b) => new Date(b.dataIso || 0) - new Date(a.dataIso || 0));
-                window.state.movimentacoes = list;
-                localStorage.setItem('sucataflow_caixa_movimentacoes_v1', JSON.stringify(list));
-                refreshAppViews();
-              }
-            } finally {
-              isApplyingRemoteSnapshot = false;
-            }
-          })
-        );
+              localStorage.setItem('sucataflow_caixa_movimentacoes_v1', JSON.stringify(items));
+            } catch (err) {}
+            if (typeof window.renderAll === 'function') window.renderAll();
+            isApplyingRemote = false;
+          }
+        });
       }
 
-      window.syncStateToFirestore = async function syncStateToFirestore() {
-        if (isApplyingRemoteSnapshot) return;
-        const tenantId = activeTenantId || (window.state && window.state.tenantId) || '';
-        const s = window.state;
-        if (!tenantId || !s || !auth.currentUser) return;
-
-        try {
-          await setDoc(doc(db, 'tenants', tenantId, 'settings', 'main'), {
-            ...s.config,
-            updatedAt: new Date().toISOString()
-          }, { merge: true });
-
-          for (const mat of (s.materiais || [])) {
-            if (!mat.id) continue;
-            await setDoc(doc(db, 'tenants', tenantId, 'materiais', String(mat.id)), mat, { merge: true });
+      window.syncStateToFirestore = function syncStateToFirestore() {
+        if (isApplyingRemote || !activeTenantId || !window.state) return;
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(async () => {
+          try {
+            const st = window.state;
+            await Promise.all([
+              setDoc(doc(db, 'tenants', activeTenantId, 'meta', 'config'), {
+                config: st.config || {},
+                updatedAt: Date.now()
+              }, { merge: true }),
+              setDoc(doc(db, 'tenants', activeTenantId, 'collections', 'materiais'), {
+                items: st.materiais || [],
+                updatedAt: Date.now()
+              }),
+              setDoc(doc(db, 'tenants', activeTenantId, 'collections', 'clientes'), {
+                items: st.clientes || [],
+                updatedAt: Date.now()
+              }),
+              setDoc(doc(db, 'tenants', activeTenantId, 'collections', 'movimentacoes'), {
+                items: st.movimentacoes || [],
+                updatedAt: Date.now()
+              })
+            ]);
+          } catch (err) {
+            console.warn('Falha ao sincronizar com Firestore:', err);
           }
-
-          for (const cli of (s.clientes || [])) {
-            if (!cli.id) continue;
-            await setDoc(doc(db, 'tenants', tenantId, 'clientes', String(cli.id)), cli, { merge: true });
-          }
-
-          for (const mov of (s.movimentacoes || []).slice(0, 100)) {
-            if (!mov.id) continue;
-            await setDoc(doc(db, 'tenants', tenantId, 'movimentacoes', String(mov.id)), mov, { merge: true });
-          }
-        } catch (err) {
-          console.warn('[SucataFlow Cloud] Erro ao sincronizar com Firestore:', err);
-        }
+        }, 250);
       };
 
-      window.deleteDocFromFirestore = async function deleteDocFromFirestore(subcollection, docId) {
-        const tenantId = activeTenantId || (window.state && window.state.tenantId) || '';
-        if (!tenantId || !docId || !auth.currentUser) return;
+      window.deleteDocFromFirestore = async function deleteDocFromFirestore(colName, docId) {
+        if (!activeTenantId || !colName || !docId) return;
         try {
-          await deleteDoc(doc(db, 'tenants', tenantId, subcollection, String(docId)));
-        } catch (err) {
-          console.warn('[SucataFlow Cloud] Erro ao excluir documento:', err);
-        }
+          await deleteDoc(doc(db, 'tenants', activeTenantId, colName, docId));
+        } catch (err) {}
       };
 
       window.firebaseCloudLogin = async function firebaseCloudLogin(email, password) {
         try {
           const cred = await signInWithEmailAndPassword(auth, email, password);
-          const tenantId = await resolveTenantIdForUser(cred.user);
-          await seedInitialTenantIfEmpty(tenantId);
-          attachTenantListeners(tenantId);
-          return { ok: true, email: cred.user.email || email, tenantId };
+          const uid = cred.user && cred.user.uid ? cred.user.uid : '';
+          if (uid) {
+            await seedInitialTenantIfEmpty(uid);
+            attachTenantListeners(uid);
+          }
+          return { ok: true, email: cred.user.email || email, uid };
         } catch (err) {
           return { ok: false, error: err };
         }
       };
 
       window.firebaseCloudLogout = async function firebaseCloudLogout() {
-        cleanupListeners();
+        stopCloudListeners();
         activeTenantId = '';
-        localStorage.removeItem(TENANT_STORAGE_KEY);
         if (window.state) {
-          window.state.tenantId = '';
           window.state.cloudConnected = false;
         }
         if (typeof window.updateCloudBadge === 'function') {
@@ -4776,16 +4804,16 @@ self.addEventListener('fetch', (event) => {
         }
         try {
           await signOut(auth);
-        } catch (_) {}
+        } catch (err) {}
       };
 
       onAuthStateChanged(auth, async (user) => {
-        if (user) {
-          const tenantId = await resolveTenantIdForUser(user);
-          await seedInitialTenantIfEmpty(tenantId);
-          attachTenantListeners(tenantId);
+        if (user && user.uid) {
+          await seedInitialTenantIfEmpty(user.uid);
+          attachTenantListeners(user.uid);
         } else {
-          cleanupListeners();
+          stopCloudListeners();
+          activeTenantId = '';
           if (window.state) {
             window.state.cloudConnected = false;
           }
