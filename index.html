@@ -1728,6 +1728,33 @@
   <!-- Área exclusiva para impressão -->
   <div id="print-area"></div>
 
+  <!-- ==================== BLOQUEIO TOTAL (KILL-SWITCH DO PAINEL) ==================== -->
+  <div id="hard-lock-overlay" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-[#060709]/98 backdrop-blur-xl px-4 py-8 select-none">
+    <div class="w-full max-w-md panel-card rounded-2xl p-6 sm:p-8 text-center border border-rose-500/50 shadow-2xl">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-center text-3xl mb-4">
+        🔒
+      </div>
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/35">
+        Sistema Bloqueado pelo Painel
+      </span>
+      <h2 class="text-xl sm:text-2xl font-black text-white mt-3">
+        Acesso Bloqueado
+      </h2>
+      <p id="hard-lock-reason" class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+        Este sistema foi bloqueado pelo painel administrativo. Nenhuma função, aba ou operação pode ser executada enquanto o bloqueio estiver ativo.
+      </p>
+      <div class="mt-6 flex flex-col sm:flex-row gap-2.5 justify-center">
+        <button type="button" id="hard-lock-recheck-btn" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition">
+          ↻ Verificar Liberação
+        </button>
+        <button type="button" id="hard-lock-logout-btn" class="btn-sangria px-5 py-2.5 rounded-xl text-xs font-extrabold transition">
+          Sair / Trocar Conta
+        </button>
+      </div>
+    </div>
+  </div>
+
+
   <!-- Container de notificações Toast -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
@@ -2971,8 +2998,165 @@ self.addEventListener('fetch', (event) => {
 
     const VALID_TABS = ['inicio', 'dashboard', 'compra', 'venda', 'clientes', 'materiais', 'historico', 'configuracao'];
 
-    function switchTab(tabName) {
+    
+    const HARD_LOCK_STORAGE_PREFIX = 'nexus_system_hard_lock_v1_';
+
+    function getHardLockStorageKey() {
+      const tenant = (typeof state !== 'undefined' && (state.tenantId || (state.user && state.user.uid))) || 'default';
+      return HARD_LOCK_STORAGE_PREFIX + String(tenant);
+    }
+
+    function persistHardLockState(blocked, reason = '') {
+      try {
+        const key = getHardLockStorageKey();
+        if (blocked) {
+          localStorage.setItem(key, JSON.stringify({ blocked: true, reason: reason || '', updatedAt: Date.now() }));
+          localStorage.setItem(HARD_LOCK_STORAGE_PREFIX + 'global', JSON.stringify({ blocked: true, reason: reason || '', updatedAt: Date.now() }));
+        } else {
+          localStorage.removeItem(key);
+          localStorage.removeItem(HARD_LOCK_STORAGE_PREFIX + 'global');
+        }
+      } catch (e) {}
+    }
+
+    function readPersistedHardLockState() {
+      try {
+        const raw = localStorage.getItem(getHardLockStorageKey()) || localStorage.getItem(HARD_LOCK_STORAGE_PREFIX + 'global');
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && parsed.blocked ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function parseBlockPayload(data) {
+      if (!data || typeof data !== 'object') return { blocked: false, reason: '' };
+      const lic = data.license || (data.config && data.config.license) || {};
+      const cfg = data.config || {};
+      const statusVal = String(
+        data.status || data.situacao || data.estado || cfg.status || lic.status || ''
+      ).trim().toLowerCase();
+
+      const blocked =
+        data.bloqueado === true ||
+        data.blocked === true ||
+        data.sistemaBloqueado === true ||
+        data.ativo === false ||
+        data.active === false ||
+        cfg.bloqueado === true ||
+        cfg.blocked === true ||
+        cfg.ativo === false ||
+        ['bloqueado', 'blocked', 'suspenso', 'suspended', 'inativo', 'inactive', 'cancelado', 'lock', 'locked'].includes(statusVal);
+
+      const reason =
+        data.motivoBloqueio ||
+        data.blockReason ||
+        data.motivo ||
+        cfg.motivoBloqueio ||
+        'Este sistema foi bloqueado pelo painel. Nenhuma função está liberada.';
+
+      return { blocked: Boolean(blocked), reason };
+    }
+
+    function enforceHardLockUI(blocked, reason = '') {
+      state.isHardBlocked = Boolean(blocked);
+      if (reason) state.hardBlockReason = reason;
+      persistHardLockState(state.isHardBlocked, state.hardBlockReason);
+
+      const overlay = document.getElementById('hard-lock-overlay');
+      const reasonEl = document.getElementById('hard-lock-reason');
+      const pageWrapper = document.getElementById('page-wrapper');
+      const loginScreen = document.getElementById('login-screen');
+
+      if (reasonEl && state.hardBlockReason) {
+        reasonEl.textContent = state.hardBlockReason;
+      }
+
+      if (state.isHardBlocked) {
+        if (typeof closeReceiptModal === 'function') closeReceiptModal();
+        if (typeof closeCashModal === 'function') closeCashModal();
+        if (typeof closePwaHelpModal === 'function') closePwaHelpModal();
+        if (pageWrapper) pageWrapper.classList.add('hidden');
+        if (loginScreen) {
+          loginScreen.classList.add('hidden');
+          loginScreen.classList.remove('flex');
+        }
+        if (overlay) {
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+        }
+      } else {
+        if (overlay) {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+        }
+        if (state.isAuthenticated) {
+          if (pageWrapper) pageWrapper.classList.remove('hidden');
+        } else {
+          if (loginScreen) {
+            loginScreen.classList.remove('hidden');
+            loginScreen.classList.add('flex');
+          }
+        }
+      }
+    }
+
+    function blockIfSystemLocked(silent = false) {
+      const persisted = readPersistedHardLockState();
+      if (state.isHardBlocked || (persisted && persisted.blocked)) {
+        enforceHardLockUI(true, (persisted && persisted.reason) || state.hardBlockReason);
+        if (!silent && typeof showToast === 'function') {
+          showToast('Sistema bloqueado pelo painel! Nenhuma ação permitida.', 'error');
+        }
+        return true;
+      }
+      return false;
+    }
+
+    window.applyPanelSystemBlock = function (blocked, reason = '') {
+      enforceHardLockUI(Boolean(blocked), reason);
+    };
+
+    window.checkSystemBlockOnTabSwitch = async function () {
+      if (blockIfSystemLocked(false)) return true;
+      if (typeof window.firebaseQuerySystemBlock === 'function') {
+        try {
+          const res = await window.firebaseQuerySystemBlock();
+          if (res && res.blocked) {
+            enforceHardLockUI(true, res.reason || '');
+            return true;
+          }
+        } catch (err) {}
+      }
+      return false;
+    };
+
+    // Bloqueia cliques em botões/formulários/controles dentro do sistema se estiver bloqueado
+    document.addEventListener('click', (ev) => {
+      if (!state.isHardBlocked && !readPersistedHardLockState()) return;
+      const target = ev.target;
+      if (target && (target.id === 'hard-lock-recheck-btn' || target.id === 'hard-lock-logout-btn' || target.closest('#hard-lock-overlay'))) {
+        return;
+      }
+      ev.preventDefault();
+      ev.stopPropagation();
+      enforceHardLockUI(true, state.hardBlockReason);
+    }, true);
+
+    document.addEventListener('submit', (ev) => {
+      if (!state.isHardBlocked && !readPersistedHardLockState()) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      enforceHardLockUI(true, state.hardBlockReason);
+    }, true);
+
+    async function switchTab(tabName) {
       if (!VALID_TABS.includes(tabName)) return;
+      if (typeof window.checkSystemBlockOnTabSwitch === 'function') {
+        const isLocked = await window.checkSystemBlockOnTabSwitch();
+        if (isLocked) return;
+      }
       state.activeTab = tabName;
 
       document.querySelectorAll('.tab-content').forEach((sec) => {
@@ -4546,6 +4730,38 @@ self.addEventListener('fetch', (event) => {
       document.getElementById('cfg-clear-history-btn').addEventListener('click', clearOnlyHistory);
       document.getElementById('cfg-factory-reset-btn').addEventListener('click', factoryResetAll);
 
+      const lockRecheckBtn = document.getElementById('hard-lock-recheck-btn');
+      if (lockRecheckBtn) {
+        lockRecheckBtn.addEventListener('click', async () => {
+          if (typeof window.firebaseQuerySystemBlock === 'function') {
+            const res = await window.firebaseQuerySystemBlock();
+            if (!res || !res.blocked) {
+              enforceHardLockUI(false, '');
+              showToast('Sistema liberado pelo painel!', 'success');
+              return;
+            }
+            enforceHardLockUI(true, res.reason || '');
+          }
+          showToast('Sistema continua bloqueado pelo painel.', 'error');
+        });
+      }
+
+      const lockLogoutBtn = document.getElementById('hard-lock-logout-btn');
+      if (lockLogoutBtn) {
+        lockLogoutBtn.addEventListener('click', async () => {
+          persistHardLockState(false, '');
+          state.isHardBlocked = false;
+          enforceHardLockUI(false, '');
+          await handleLogout();
+        });
+      }
+
+      // Aplica bloqueio persistido ao carregar se já estiver bloqueado
+      const persistedLock = readPersistedHardLockState();
+      if (persistedLock && persistedLock.blocked) {
+        enforceHardLockUI(true, persistedLock.reason || '');
+      }
+
       document.addEventListener('keydown', (e) => {
         if (!state.isAuthenticated) return;
         if (e.key === 'Escape') {
@@ -4718,6 +4934,10 @@ self.addEventListener('fetch', (event) => {
       const unsubTenant = onSnapshot(tenantRef, (snap) => {
         if (!snap.exists()) return;
         const remote = snap.data() || {};
+        if (typeof parseBlockPayload === 'function' && typeof window.applyPanelSystemBlock === 'function') {
+          const lockStatus = parseBlockPayload(remote);
+          window.applyPanelSystemBlock(lockStatus.blocked, lockStatus.reason);
+        }
         if (remote.config && typeof remote.config === 'object') {
           isApplyingRemoteSnapshot = true;
           try {
@@ -4838,6 +5058,26 @@ self.addEventListener('fetch', (event) => {
         console.warn('Login Firebase Auth falhou ou não cadastrado no Auth:', err && err.code ? err.code : err);
         return { ok: false, error: err };
       }
+    };
+
+    window.firebaseQuerySystemBlock = async function () {
+      if (!db) return { blocked: false, reason: '' };
+      const tenantId = getActiveTenantId();
+      const uid = auth && auth.currentUser ? auth.currentUser.uid : '';
+      const refs = [];
+      if (tenantId) refs.push(doc(db, 'tenants', tenantId));
+      if (uid) refs.push(doc(db, 'usuarios', uid));
+
+      for (const ref of refs) {
+        try {
+          const snap = await getDoc(ref);
+          if (snap.exists() && typeof parseBlockPayload === 'function') {
+            const parsed = parseBlockPayload(snap.data());
+            if (parsed.blocked) return parsed;
+          }
+        } catch (err) {}
+      }
+      return { blocked: false, reason: '' };
     };
 
     window.firebaseCloudLogout = async function () {
